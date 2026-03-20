@@ -1,0 +1,1507 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>InstaLoop — A Feature Proposal by Swasti Choubey</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --green: #43B02A;
+  --green-dark: #2d7a1c;
+  --green-light: #e8f7e3;
+  --green-mid: #c2edb5;
+  --cream: #faf8f4;
+  --cream-dark: #f0ede6;
+  --ink: #1a1a18;
+  --ink-mid: #4a4a46;
+  --ink-light: #9a9a94;
+  --gold: #c8830a;
+  --gold-bg: #fef6e4;
+  --white: #ffffff;
+  --nav-h: 64px;
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--cream);
+  color: var(--ink);
+  line-height: 1.6;
+}
+
+/* ── NAV ── */
+nav {
+  position: fixed; top: 0; left: 0; right: 0;
+  height: var(--nav-h);
+  background: rgba(250,248,244,0.92);
+  backdrop-filter: blur(12px);
+  border-bottom: 0.5px solid rgba(0,0,0,0.08);
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 48px;
+  z-index: 100;
+}
+
+.nav-logo {
+  font-family: 'DM Serif Display', serif;
+  font-size: 20px; color: var(--green);
+  display: flex; align-items: center; gap: 10px;
+}
+
+.nav-logo-sub {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 12px; font-weight: 400;
+  color: var(--ink-light);
+  border-left: 1px solid var(--ink-light);
+  padding-left: 10px; margin-left: 2px;
+}
+
+.nav-links {
+  display: flex; gap: 32px; list-style: none;
+}
+
+.nav-links a {
+  font-size: 13px; font-weight: 500;
+  color: var(--ink-mid); text-decoration: none;
+  transition: color 0.15s;
+}
+
+.nav-links a:hover { color: var(--green); }
+
+/* ── SECTIONS ── */
+section {
+  padding: 100px 48px;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+section:first-of-type { padding-top: calc(var(--nav-h) + 80px); }
+
+.section-divider {
+  width: 100%; height: 0.5px;
+  background: rgba(0,0,0,0.08);
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+/* ── HERO ── */
+.hero {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 64px;
+  align-items: center;
+  min-height: calc(100vh - var(--nav-h));
+  padding-top: calc(var(--nav-h) + 40px);
+}
+
+.hero-eyebrow {
+  font-size: 11px; font-weight: 600;
+  letter-spacing: 0.1em; text-transform: uppercase;
+  color: var(--green); margin-bottom: 16px;
+  opacity: 0; animation: fadeUp 0.6s ease 0.1s forwards;
+}
+
+.hero-title {
+  font-family: 'DM Serif Display', serif;
+  font-size: clamp(36px, 4vw, 54px);
+  line-height: 1.1;
+  color: var(--ink);
+  margin-bottom: 24px;
+  opacity: 0; animation: fadeUp 0.6s ease 0.2s forwards;
+}
+
+.hero-title em {
+  font-style: italic; color: var(--green);
+}
+
+.hero-body {
+  font-size: 17px; line-height: 1.7;
+  color: var(--ink-mid);
+  margin-bottom: 32px;
+  opacity: 0; animation: fadeUp 0.6s ease 0.3s forwards;
+}
+
+.hero-links {
+  display: flex; gap: 16px; flex-wrap: wrap;
+  opacity: 0; animation: fadeUp 0.6s ease 0.4s forwards;
+}
+
+.btn-green {
+  background: var(--green); color: white;
+  padding: 12px 24px; border-radius: 10px;
+  font-size: 14px; font-weight: 600;
+  text-decoration: none;
+  transition: background 0.15s, transform 0.1s;
+  display: inline-flex; align-items: center; gap: 8px;
+}
+.btn-green:hover { background: var(--green-dark); transform: translateY(-1px); }
+
+.btn-outline {
+  background: transparent; color: var(--ink-mid);
+  padding: 12px 24px; border-radius: 10px;
+  font-size: 14px; font-weight: 500;
+  text-decoration: none; border: 1px solid rgba(0,0,0,0.15);
+  transition: border-color 0.15s, color 0.15s;
+  display: inline-flex; align-items: center; gap: 8px;
+}
+.btn-outline:hover { border-color: var(--green); color: var(--green); }
+
+.hero-visual {
+  display: flex; justify-content: center; align-items: center;
+  opacity: 0; animation: fadeUp 0.6s ease 0.3s forwards;
+}
+
+.hero-card {
+  background: white;
+  border-radius: 24px;
+  border: 0.5px solid rgba(0,0,0,0.08);
+  padding: 32px;
+  width: 100%;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.08);
+}
+
+.hero-card-label {
+  font-size: 11px; font-weight: 600;
+  letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--ink-light); margin-bottom: 20px;
+}
+
+.stat-grid {
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.stat-item {
+  background: var(--cream);
+  border-radius: 14px; padding: 18px;
+}
+
+.stat-num {
+  font-family: 'DM Serif Display', serif;
+  font-size: 28px; color: var(--green);
+  line-height: 1;
+  margin-bottom: 4px;
+}
+
+.stat-desc { font-size: 12px; color: var(--ink-mid); line-height: 1.4; }
+
+.stat-divider {
+  grid-column: 1/-1;
+  height: 0.5px; background: rgba(0,0,0,0.06);
+}
+
+.hero-insight {
+  grid-column: 1/-1;
+  background: var(--ink);
+  border-radius: 14px; padding: 16px;
+  font-size: 13px; color: rgba(255,255,255,0.75);
+  line-height: 1.55; font-style: italic;
+  margin-top: 4px;
+}
+
+.hero-insight strong { color: var(--green-mid); font-style: normal; font-weight: 500; }
+
+/* ── SECTION HEADERS ── */
+.section-eyebrow {
+  font-size: 11px; font-weight: 600;
+  letter-spacing: 0.1em; text-transform: uppercase;
+  color: var(--green); margin-bottom: 12px;
+}
+
+.section-title {
+  font-family: 'DM Serif Display', serif;
+  font-size: clamp(28px, 3vw, 42px);
+  line-height: 1.15; color: var(--ink);
+  margin-bottom: 16px;
+}
+
+.section-body {
+  font-size: 16px; line-height: 1.75;
+  color: var(--ink-mid);
+  max-width: 640px;
+}
+
+/* ── ORIGIN SECTION ── */
+.origin-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 64px;
+  align-items: start;
+  margin-top: 56px;
+}
+
+.reddit-card {
+  background: #1a1c1e;
+  border-radius: 16px;
+  overflow: hidden;
+  border: 0.5px solid rgba(255,255,255,0.06);
+}
+
+.reddit-header {
+  background: #ff4500;
+  padding: 10px 16px;
+  display: flex; align-items: center; gap: 8px;
+}
+
+.reddit-logo {
+  width: 20px; height: 20px;
+  background: white; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 10px; font-weight: 800; color: #ff4500;
+}
+
+.reddit-title-bar {
+  font-size: 12px; color: white; font-weight: 500;
+}
+
+.reddit-body { padding: 20px; }
+
+.reddit-post-title {
+  font-size: 16px; font-weight: 600;
+  color: rgba(255,255,255,0.9);
+  margin-bottom: 16px; line-height: 1.4;
+}
+
+.reddit-post-title span {
+  background: rgba(255,69,0,0.2);
+  border-radius: 4px; padding: 2px 6px;
+}
+
+.reddit-order-card {
+  background: rgba(255,255,255,0.05);
+  border-radius: 12px; padding: 16px;
+  text-align: center; margin-bottom: 16px;
+}
+
+.reddit-price { font-size: 32px; font-weight: 700; color: white; }
+.reddit-dist { font-size: 16px; color: rgba(255,255,255,0.6); margin: 4px 0 12px; }
+
+.reddit-boost {
+  background: rgba(255,69,0,0.15);
+  border: 1px solid rgba(255,69,0,0.3);
+  border-radius: 20px; padding: 6px 16px;
+  display: inline-block;
+  font-size: 14px; font-weight: 600; color: #ff7043;
+}
+
+.reddit-item {
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  color: rgba(255,255,255,0.7); font-size: 14px;
+}
+
+.item-badge {
+  background: var(--green); color: white;
+  border-radius: 50%; width: 22px; height: 22px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 11px; font-weight: 600;
+}
+
+.origin-insights { display: flex; flex-direction: column; gap: 20px; }
+
+.insight-card {
+  background: white; border-radius: 16px;
+  padding: 20px 24px;
+  border: 0.5px solid rgba(0,0,0,0.07);
+}
+
+.insight-num {
+  font-family: 'DM Serif Display', serif;
+  font-size: 36px; color: var(--green);
+  line-height: 1; margin-bottom: 6px;
+}
+
+.insight-label { font-size: 13px; color: var(--ink-mid); line-height: 1.5; }
+.insight-label strong { color: var(--ink); font-weight: 600; }
+
+.insight-arrow {
+  display: flex; align-items: center; gap: 12px;
+  margin-top: 12px; padding-top: 12px;
+  border-top: 0.5px solid rgba(0,0,0,0.06);
+  font-size: 13px; color: var(--green-dark); font-weight: 500;
+}
+
+/* ── MILESTONE — DESKTOP WEB VERSION ── */
+.milestone-desktop {
+  background: white;
+  border-radius: 24px;
+  border: 0.5px solid rgba(0,0,0,0.08);
+  overflow: hidden;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.08);
+  margin-top: 56px;
+}
+
+.md-header {
+  background: var(--green);
+  padding: 32px 48px;
+  display: flex; align-items: center; justify-content: space-between;
+}
+
+.md-header-left { }
+
+.md-eyebrow {
+  font-size: 11px; font-weight: 600; letter-spacing: 0.08em;
+  text-transform: uppercase; color: rgba(255,255,255,0.7);
+  margin-bottom: 6px;
+}
+
+.md-title {
+  font-family: 'DM Serif Display', serif;
+  font-size: 28px; color: white; line-height: 1.2;
+}
+
+.md-score-pill {
+  background: rgba(255,255,255,0.15);
+  border: 1px solid rgba(255,255,255,0.25);
+  border-radius: 20px; padding: 8px 20px;
+  display: flex; flex-direction: column; align-items: center;
+}
+
+.md-score-num {
+  font-family: 'DM Serif Display', serif;
+  font-size: 32px; color: white; line-height: 1;
+}
+
+.md-score-label { font-size: 11px; color: rgba(255,255,255,0.7); margin-top: 2px; }
+
+.md-body {
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 0;
+}
+
+.md-left { padding: 36px 40px; border-right: 0.5px solid rgba(0,0,0,0.06); }
+.md-right { padding: 36px 40px; }
+
+.md-section-label {
+  font-size: 10px; font-weight: 600; letter-spacing: 0.08em;
+  text-transform: uppercase; color: var(--ink-light);
+  margin-bottom: 16px;
+}
+
+/* AI Message */
+.ai-msg-block {
+  background: var(--ink);
+  border-radius: 16px; padding: 20px 22px;
+  margin-bottom: 20px;
+}
+
+.ai-msg-header {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.ai-tag {
+  display: flex; align-items: center; gap: 6px;
+  font-size: 10px; font-weight: 600; letter-spacing: 0.06em;
+  text-transform: uppercase; color: var(--green-mid);
+}
+
+.ai-dot-live {
+  width: 6px; height: 6px; border-radius: 50%;
+  background: var(--green);
+  animation: blink 1.4s ease infinite;
+}
+
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.3} }
+
+.approved-pill {
+  background: rgba(67,176,42,0.2);
+  border: 1px solid rgba(67,176,42,0.3);
+  border-radius: 20px; padding: 3px 10px;
+  font-size: 10px; font-weight: 600; color: var(--green-mid);
+}
+
+.ai-msg-text {
+  font-size: 15px; line-height: 1.6;
+  color: rgba(255,255,255,0.88); font-style: italic;
+  margin-bottom: 14px;
+}
+
+.ai-feedback-label {
+  font-size: 11px; color: rgba(255,255,255,0.35);
+  margin-bottom: 8px;
+}
+
+.ai-feedback-btns {
+  display: flex; gap: 8px;
+}
+
+.fb-btn {
+  background: rgba(255,255,255,0.06);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 20px; padding: 5px 14px;
+  font-size: 12px; color: rgba(255,255,255,0.7);
+  cursor: pointer; transition: background 0.15s, transform 0.1s;
+  display: flex; align-items: center; gap: 5px;
+}
+
+.fb-btn:hover { background: rgba(255,255,255,0.12); transform: scale(1.04); }
+.fb-btn.selected { background: rgba(67,176,42,0.25); border-color: var(--green); color: var(--green-mid); }
+
+/* Reward */
+.reward-block {
+  background: var(--gold-bg);
+  border: 1.5px solid #f0c060;
+  border-radius: 16px; padding: 18px 20px;
+  display: flex; align-items: center; gap: 16px;
+  margin-bottom: 20px;
+}
+
+.reward-icon {
+  width: 52px; height: 52px;
+  background: white; border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 26px; flex-shrink: 0;
+  box-shadow: 0 2px 10px rgba(200,131,10,0.15);
+}
+
+.reward-info { flex: 1; }
+.reward-tag-sm { font-size: 10px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--gold); margin-bottom: 3px; }
+.reward-name-lg { font-size: 16px; font-weight: 600; color: var(--ink); margin-bottom: 3px; }
+.reward-sub-sm { font-size: 13px; color: var(--ink-mid); }
+.reward-free { font-family: 'DM Serif Display', serif; font-size: 24px; color: var(--gold); }
+
+.claim-btn {
+  width: 100%; background: var(--green); color: white;
+  border: none; border-radius: 12px; padding: 14px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 15px; font-weight: 600; cursor: pointer;
+  transition: background 0.15s, transform 0.1s;
+}
+
+.claim-btn:hover { background: var(--green-dark); transform: translateY(-1px); }
+
+/* Progress */
+.progress-section { }
+
+.prog-header {
+  display: flex; justify-content: space-between; align-items: baseline;
+  margin-bottom: 10px;
+}
+
+.prog-label { font-size: 13px; color: var(--ink-mid); font-weight: 500; }
+
+.prog-val {
+  font-family: 'DM Serif Display', serif;
+  font-size: 15px; color: var(--ink);
+}
+
+.prog-val span { color: var(--green); }
+
+.prog-track {
+  height: 8px; background: var(--green-light);
+  border-radius: 4px; overflow: hidden; margin-bottom: 8px;
+}
+
+.prog-fill {
+  height: 100%; background: var(--green);
+  border-radius: 4px; width: 0%;
+  animation: fillBar 1.2s cubic-bezier(0.22,1,0.36,1) 0.5s forwards;
+}
+
+@keyframes fillBar { to { width: 50%; } }
+
+.milestone-row {
+  display: flex; justify-content: space-between; margin-bottom: 24px;
+}
+
+.ms-item {
+  display: flex; flex-direction: column; align-items: center; gap: 4px;
+}
+
+.ms-pip {
+  width: 8px; height: 8px; border-radius: 50%;
+  background: var(--green-mid);
+}
+
+.ms-item.hit .ms-pip { background: var(--green); }
+.ms-item.hit .ms-val { color: var(--green-dark); font-weight: 600; }
+
+.ms-val { font-size: 11px; color: var(--ink-light); }
+
+/* Streak history */
+.streak-history { }
+
+.history-label {
+  font-size: 10px; font-weight: 600; letter-spacing: 0.08em;
+  text-transform: uppercase; color: var(--ink-light);
+  margin-bottom: 14px;
+}
+
+.history-grid {
+  display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px;
+}
+
+.h-cell {
+  aspect-ratio: 1;
+  border-radius: 6px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 10px; color: rgba(255,255,255,0.8); font-weight: 500;
+}
+
+.h-preferred { background: var(--green); }
+.h-other { background: var(--green-mid); }
+.h-empty { background: var(--cream-dark); }
+
+.history-legend {
+  display: flex; gap: 16px; margin-top: 10px;
+}
+
+.legend-item {
+  display: flex; align-items: center; gap: 6px;
+  font-size: 11px; color: var(--ink-light);
+}
+
+.legend-dot {
+  width: 10px; height: 10px; border-radius: 3px;
+}
+
+/* ── MOBILE SECTION ── */
+.mobile-section-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 64px; align-items: center;
+  margin-top: 56px;
+}
+
+.mobile-copy { }
+
+.feature-list {
+  list-style: none; margin-top: 28px;
+  display: flex; flex-direction: column; gap: 16px;
+}
+
+.feature-item {
+  display: flex; gap: 14px; align-items: flex-start;
+}
+
+.feature-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: var(--green-light);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  color: var(--green-dark);
+  font-size: 15px;
+}
+
+.feature-text { }
+.feature-title { font-size: 14px; font-weight: 600; color: var(--ink); margin-bottom: 3px; }
+.feature-desc { font-size: 13px; color: var(--ink-mid); line-height: 1.5; }
+
+.phone-wrap {
+  display: flex; justify-content: center;
+}
+
+/* PHONE STYLES */
+.phone {
+  width: 320px;
+  background: var(--cream);
+  border-radius: 40px;
+  overflow: hidden;
+  border: 0.5px solid rgba(0,0,0,0.1);
+  box-shadow: 0 32px 80px rgba(0,0,0,0.16), 0 0 0 1px rgba(0,0,0,0.04);
+  position: relative;
+}
+
+.phone-status {
+  display: flex; justify-content: space-between;
+  padding: 12px 24px 0; font-size: 11px; font-weight: 600; color: var(--ink);
+}
+
+.phone-overlay {
+  position: absolute; inset: 0;
+  background: rgba(15,15,12,0.65);
+  display: flex; align-items: flex-end;
+  z-index: 5;
+}
+
+.phone-sheet {
+  background: var(--cream);
+  width: 100%; border-radius: 24px 24px 0 0;
+  padding-bottom: 28px;
+  animation: slideUp 0.45s cubic-bezier(0.22,1,0.36,1);
+}
+
+@keyframes slideUp { from{transform:translateY(60px);opacity:0} to{transform:translateY(0);opacity:1} }
+
+.phone-handle {
+  width: 32px; height: 3px; background: #d4d0c8;
+  border-radius: 2px; margin: 10px auto 0;
+}
+
+.phone-confetti {
+  height: 90px; position: relative; overflow: hidden;
+  background: linear-gradient(180deg, var(--green-light) 0%, var(--cream) 100%);
+  display: flex; align-items: center; justify-content: center;
+}
+
+.phone-burst {
+  width: 64px; height: 64px; border-radius: 50%;
+  background: var(--green);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 26px;
+  animation: popIn 0.5s cubic-bezier(0.34,1.56,0.64,1) 0.3s both;
+}
+
+@keyframes popIn { from{transform:scale(0)} to{transform:scale(1)} }
+
+.phone-body { padding: 8px 20px 0; }
+
+.p-milestone-label {
+  font-size: 10px; font-weight: 600; letter-spacing: 0.08em;
+  text-transform: uppercase; color: var(--green); margin-bottom: 3px;
+}
+
+.p-milestone-title {
+  font-family: 'DM Serif Display', serif;
+  font-size: 20px; line-height: 1.2; color: var(--ink); margin-bottom: 10px;
+}
+
+.p-ai-card {
+  background: var(--ink); border-radius: 14px;
+  padding: 12px 14px; margin-bottom: 10px;
+}
+
+.p-ai-tag {
+  font-size: 9px; font-weight: 600; letter-spacing: 0.06em;
+  text-transform: uppercase; color: var(--green-mid);
+  display: flex; align-items: center; gap: 4px; margin-bottom: 6px;
+}
+
+.p-ai-dot { width: 4px; height: 4px; border-radius: 50%; background: var(--green); animation: blink 1.4s infinite; }
+
+.p-ai-text { font-size: 11.5px; line-height: 1.5; color: rgba(255,255,255,0.85); font-style: italic; margin-bottom: 8px; }
+
+.p-fb-row { display: flex; gap: 6px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.07); }
+
+.p-fb-btn {
+  background: rgba(255,255,255,0.06);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 16px; padding: 3px 8px;
+  font-size: 11px; color: rgba(255,255,255,0.65); cursor: pointer;
+  transition: background 0.15s;
+}
+
+.p-fb-btn:hover, .p-fb-btn.active { background: rgba(67,176,42,0.25); border-color: var(--green); }
+
+.p-reward {
+  background: var(--gold-bg); border: 1px solid #f0c060;
+  border-radius: 12px; padding: 10px 12px;
+  display: flex; align-items: center; gap: 10px; margin-bottom: 10px;
+}
+
+.p-reward-icon { font-size: 22px; }
+.p-reward-name { font-size: 12px; font-weight: 600; color: var(--ink); }
+.p-reward-sub { font-size: 10px; color: var(--ink-mid); }
+.p-reward-free { font-family: 'DM Serif Display', serif; font-size: 16px; color: var(--gold); margin-left: auto; }
+
+.p-claim {
+  width: 100%; background: var(--green); color: white;
+  border: none; border-radius: 10px; padding: 12px;
+  font-family: 'DM Sans', sans-serif; font-size: 13px; font-weight: 600;
+  cursor: pointer;
+}
+
+/* phone bg */
+.phone-bg { padding: 16px 16px 0; filter: blur(0.8px); opacity: 0.45; }
+.phone-bg-logo { font-family: 'DM Serif Display', serif; font-size: 18px; color: var(--green); margin-bottom: 12px; }
+.phone-bg-search { background: white; border-radius: 10px; padding: 9px 14px; font-size: 12px; color: var(--ink-light); margin-bottom: 14px; border: 1px solid #e8e4dc; }
+.phone-bg-label { font-size: 11px; font-weight: 600; color: var(--ink-mid); margin-bottom: 8px; }
+.phone-mini-cards { display: flex; gap: 8px; }
+.phone-mini { flex: 1; background: white; border-radius: 10px; padding: 10px; border: 1px solid #e8e4dc; }
+.phone-mini-icon { font-size: 18px; margin-bottom: 4px; }
+.phone-mini-name { font-size: 10px; font-weight: 500; color: var(--ink); }
+.phone-mini-score { font-size: 10px; color: var(--ink-light); }
+
+/* ── LLM SECTION ── */
+.llm-intro-grid {
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 48px; margin-top: 56px; align-items: start;
+}
+
+.pipeline-diagram {
+  display: flex; flex-direction: column; gap: 0;
+}
+
+.pipeline-step {
+  display: flex; gap: 16px; align-items: flex-start;
+}
+
+.pipeline-left {
+  display: flex; flex-direction: column; align-items: center;
+}
+
+.p-step-dot {
+  width: 36px; height: 36px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 14px; font-weight: 600; flex-shrink: 0;
+}
+
+.p-step-line { width: 2px; flex: 1; min-height: 28px; background: rgba(0,0,0,0.07); }
+
+.pipeline-step:last-child .p-step-line { display: none; }
+
+.p-step-content { padding: 4px 0 28px; flex: 1; }
+.p-step-title { font-size: 14px; font-weight: 600; color: var(--ink); margin-bottom: 4px; }
+.p-step-desc { font-size: 13px; color: var(--ink-mid); line-height: 1.5; }
+
+.step-gen { background: var(--green-light); color: var(--green-dark); }
+.step-judge { background: #fef2e4; color: #c8630a; }
+.step-human { background: #e8f0fe; color: #1a73e8; }
+.step-send { background: var(--green-light); color: var(--green-dark); }
+
+/* Moderation panel */
+.mod-panel {
+  background: white; border-radius: 20px;
+  border: 0.5px solid rgba(0,0,0,0.08);
+  overflow: hidden;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.06);
+}
+
+.mod-header {
+  background: var(--cream-dark);
+  padding: 16px 20px;
+  display: flex; align-items: center; justify-content: space-between;
+  border-bottom: 0.5px solid rgba(0,0,0,0.08);
+}
+
+.mod-header-title { font-size: 13px; font-weight: 600; color: var(--ink); }
+.mod-header-sub { font-size: 11px; color: var(--ink-light); }
+
+.mod-badge {
+  background: #fef2e4; border: 1px solid #f0c060;
+  border-radius: 20px; padding: 3px 10px;
+  font-size: 11px; font-weight: 600; color: var(--gold);
+}
+
+.mod-item {
+  padding: 18px 20px;
+  border-bottom: 0.5px solid rgba(0,0,0,0.05);
+}
+
+.mod-item:last-child { border-bottom: none; }
+
+.mod-item-header {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-bottom: 10px;
+}
+
+.mod-user { font-size: 12px; font-weight: 600; color: var(--ink); }
+.mod-cat { font-size: 11px; color: var(--ink-light); }
+
+.mod-verdict-pill {
+  font-size: 10px; font-weight: 600; padding: 2px 8px; border-radius: 20px;
+}
+
+.verdict-flagged { background: #fef2e4; color: #c8630a; }
+.verdict-approved { background: var(--green-light); color: var(--green-dark); }
+
+.mod-msg-display {
+  font-size: 13px; font-style: italic; color: var(--ink-mid);
+  line-height: 1.5; margin-bottom: 10px;
+  padding: 10px 12px;
+  background: var(--cream); border-radius: 10px;
+  border-left: 3px solid var(--ink-light);
+}
+
+.mod-reason {
+  font-size: 11px; color: var(--ink-light); margin-bottom: 12px;
+  padding: 8px 10px; background: #fef9f0;
+  border-radius: 8px; border-left: 2px solid #f0c060;
+}
+
+.mod-edit-label {
+  font-size: 10px; font-weight: 600; letter-spacing: 0.06em;
+  text-transform: uppercase; color: var(--ink-light); margin-bottom: 6px;
+}
+
+.mod-textarea {
+  width: 100%; border: 1px solid rgba(0,0,0,0.12);
+  border-radius: 10px; padding: 10px 12px;
+  font-family: 'DM Sans', sans-serif; font-size: 13px;
+  color: var(--ink); resize: none; line-height: 1.5;
+  background: white; outline: none;
+  transition: border-color 0.15s;
+}
+
+.mod-textarea:focus { border-color: var(--green); }
+
+.mod-actions {
+  display: flex; gap: 8px; margin-top: 10px;
+}
+
+.mod-btn {
+  padding: 7px 16px; border-radius: 8px;
+  font-family: 'DM Sans', sans-serif; font-size: 12px; font-weight: 600;
+  cursor: pointer; border: none; transition: all 0.15s;
+}
+
+.mod-approve { background: var(--green); color: white; }
+.mod-approve:hover { background: var(--green-dark); }
+
+.mod-reject { background: var(--cream-dark); color: var(--ink-mid); }
+.mod-reject:hover { background: #e8e4dc; }
+
+.mod-send-edit { background: #e8f0fe; color: #1a73e8; border: 1px solid #c5d8fd; }
+.mod-send-edit:hover { background: #d2e3fd; }
+
+/* samples grid full width */
+.samples-full-grid {
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 16px; margin-top: 40px;
+}
+
+.sample-card {
+  background: white; border-radius: 16px;
+  border: 0.5px solid rgba(0,0,0,0.08);
+  padding: 18px 20px;
+}
+
+.sc-header {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-bottom: 10px;
+}
+
+.sc-cat { font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-mid); }
+
+.sc-badge { font-size: 10px; font-weight: 600; padding: 3px 10px; border-radius: 20px; }
+.badge-approved { background: var(--green-light); color: var(--green-dark); }
+.badge-flagged { background: #fef2e4; color: #c8630a; }
+.badge-rejected { background: #fde8e8; color: #c42b2b; }
+
+.sc-text { font-size: 13px; font-style: italic; line-height: 1.55; color: var(--ink); margin-bottom: 10px; }
+
+.sc-reason {
+  font-size: 11px; color: var(--ink-light); line-height: 1.4;
+  padding-top: 10px; border-top: 0.5px solid rgba(0,0,0,0.06);
+}
+
+.sc-reason strong { color: var(--ink-mid); font-weight: 500; }
+
+/* ── CONTACT ── */
+.contact-section {
+  background: var(--ink);
+  max-width: 100%;
+  padding: 80px 48px;
+}
+
+.contact-inner {
+  max-width: 1200px; margin: 0 auto;
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 64px; align-items: center;
+}
+
+.contact-title {
+  font-family: 'DM Serif Display', serif;
+  font-size: clamp(28px, 3vw, 42px); color: white;
+  line-height: 1.2; margin-bottom: 16px;
+}
+
+.contact-body { font-size: 16px; line-height: 1.7; color: rgba(255,255,255,0.6); }
+
+.contact-links { display: flex; flex-direction: column; gap: 14px; }
+
+.contact-link {
+  display: flex; align-items: center; gap: 16px;
+  background: rgba(255,255,255,0.05);
+  border: 0.5px solid rgba(255,255,255,0.1);
+  border-radius: 14px; padding: 16px 20px;
+  text-decoration: none; transition: background 0.15s, border-color 0.15s;
+}
+
+.contact-link:hover { background: rgba(255,255,255,0.08); border-color: rgba(255,255,255,0.2); }
+.contact-link.primary { background: rgba(67,176,42,0.15); border-color: rgba(67,176,42,0.3); }
+.contact-link.primary:hover { background: rgba(67,176,42,0.25); }
+
+.contact-link-icon {
+  width: 40px; height: 40px; border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px; flex-shrink: 0;
+}
+
+.icon-email { background: rgba(67,176,42,0.2); }
+.icon-li { background: rgba(10,102,194,0.2); }
+.icon-web { background: rgba(255,255,255,0.08); }
+
+.contact-link-text { }
+.contact-link-label { font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: rgba(255,255,255,0.4); margin-bottom: 2px; }
+.contact-link-val { font-size: 14px; font-weight: 500; color: white; }
+
+/* ── ANIMATIONS ── */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.reveal {
+  opacity: 0; transform: translateY(20px);
+  transition: opacity 0.6s ease, transform 0.6s ease;
+}
+
+.reveal.visible {
+  opacity: 1; transform: translateY(0);
+}
+
+/* ── RESPONSIVE ── */
+@media (max-width: 900px) {
+  nav { padding: 0 24px; }
+  section { padding: 72px 24px; }
+  .hero, .origin-grid, .mobile-section-grid, .llm-intro-grid,
+  .contact-inner, .md-body { grid-template-columns: 1fr; gap: 40px; }
+  .md-left { border-right: none; border-bottom: 0.5px solid rgba(0,0,0,0.06); }
+  .samples-full-grid { grid-template-columns: 1fr; }
+  .contact-section { padding: 72px 24px; }
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">
+    InstaLoop
+    <span class="nav-logo-sub">A feature proposal</span>
+  </div>
+  <ul class="nav-links">
+    <li><a href="#origin">The Insight</a></li>
+    <li><a href="#desktop">Web</a></li>
+    <li><a href="#mobile">Mobile</a></li>
+    <li><a href="#ai">AI Layer</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section id="hero" style="max-width:1200px;margin:0 auto;">
+  <div class="hero">
+    <div>
+      <div class="hero-eyebrow">Feature proposal · Instacart</div>
+      <h1 class="hero-title">
+        Turning habits into<br><em>loyalty</em> — one loop at a time.
+      </h1>
+      <p class="hero-body">
+        InstaLoop is a loyalty mechanic built for Instacart buyers who order the same things, week after week, without ever being recognised for it. It detects purchase patterns, builds a weighted affinity score, and rewards loyalty at milestones with their favourite purchase and a personalised message written by an LLM and vetted by humans.
+      </p>
+      <div class="hero-links">
+        <a href="#origin" class="btn-green">Read the proposal ↓</a>
+        <a href="https://swastichoubey.netlify.app" target="_blank" class="btn-outline">My portfolio ↗</a>
+      </div>
+    </div>
+    <div class="hero-visual">
+      <div class="hero-card">
+        <div class="hero-card-label">The loyalty gap — why this matters</div>
+        <div class="stat-grid">
+          <div class="stat-item">
+            <div class="stat-num">50%</div>
+            <div class="stat-desc">of users place <strong>fewer than 11 orders</strong> per year</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-num">3.5×</div>
+            <div class="stat-desc">higher LTV for <strong>Instacart+ subscribers</strong> vs casual users</div>
+          </div>
+          <div class="stat-divider"></div>
+          <div class="stat-item">
+            <div class="stat-num">9%</div>
+            <div class="stat-desc">of US shoppers on <strong>Instacart+</strong>, vs 25% on Walmart+</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-num">$1.18B</div>
+            <div class="stat-desc">ad revenue in 2024 — a natural <strong>brand sponsor surface</strong></div>
+          </div>
+          <div class="stat-divider"></div>
+          <div class="hero-insight">
+            <strong>The gap between 50% casual users and 3.5× LTV subscribers is a loyalty problem.</strong> InstaLoop sits exactly at that inflection point.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- ORIGIN -->
+<section id="origin" style="max-width:1200px;margin:0 auto;">
+  <div class="section-eyebrow">The insight</div>
+  <h2 class="section-title">It started with a Reddit post<br>about vanilla extract.</h2>
+  <p class="section-body">A shopper posted about a customer who ordered vanilla extract — and nothing else — repeatedly. Same item. Same store. Over and over. That customer is already habitual. Instacart just isn't rewarding her for it.</p>
+
+  <div class="origin-grid reveal">
+    <div class="reddit-card">
+      <div class="reddit-header">
+        <div class="reddit-logo">r</div>
+        <div class="reddit-title-bar">r/InstacartShoppers · u/mitchdwx · 13 days ago</div>
+      </div>
+      <div class="reddit-body">
+        <div class="reddit-post-title">This lady in my area always orders <span>vanilla extract</span> and nothing else</div>
+        <div class="reddit-order-card">
+          <div class="reddit-price">$7.79</div>
+          <div class="reddit-dist">2.4 mi</div>
+          <div class="reddit-boost">⚡ $35 for 6 orders</div>
+        </div>
+        <div class="reddit-item">
+          <span>🌿 Vanilla extract</span>
+          <div class="item-badge">5</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="origin-insights">
+      <div class="insight-card">
+        <div class="insight-num">Pattern</div>
+        <div class="insight-label">This customer has a <strong>clear, detectable habit</strong>. She orders the same SKU in the same category, week after week. The data to identify her already exists in Instacart's order history.</div>
+        <div class="insight-arrow">→ Category-level streak tracking</div>
+      </div>
+      <div class="insight-card">
+        <div class="insight-num">Gap</div>
+        <div class="insight-label">Despite being one of Instacart's most reliable customers, she receives <strong>no recognition and no reward</strong>. From Instacart's perspective she looks identical to a one-time user.</div>
+        <div class="insight-arrow">→ Weighted affinity score (preferred brand = 10pts)</div>
+      </div>
+      <div class="insight-card">
+        <div class="insight-num">Opportunity</div>
+        <div class="insight-label">Rewarding her costs a fraction of acquiring a new user. Converting habitual non-subscribers to subscribers closes the <strong>gap toward 3.5× LTV</strong>. InstaLoop is the bridge.</div>
+        <div class="insight-arrow">→ Milestone rewards + nudge toward Instacart+</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- DESKTOP MILESTONE -->
+<section id="desktop" style="max-width:1200px;margin:0 auto;">
+  <div class="section-eyebrow">The feature · Web</div>
+  <h2 class="section-title">The milestone moment.</h2>
+  <p class="section-body">When a user hits a loyalty score threshold, InstaLoop surfaces a milestone card: a personalised AI-generated message, the reward, and their next target. Here's the desktop version.</p>
+
+  <div class="milestone-desktop reveal">
+    <div class="md-header">
+      <div class="md-header-left">
+        <div class="md-eyebrow">Milestone unlocked · Vanilla extract</div>
+        <div class="md-title">You've hit 50 loyalty points, Ashley.</div>
+      </div>
+      <div class="md-score-pill">
+        <div class="md-score-num">50</div>
+        <div class="md-score-label">loyalty points</div>
+      </div>
+    </div>
+
+    <div class="md-body">
+      <div class="md-left">
+        <div class="md-section-label">InstaLoop says</div>
+
+        <div class="ai-msg-block">
+          <div class="ai-msg-header">
+            <div class="ai-tag"><div class="ai-dot-live"></div>LLM-generated · Human approved</div>
+            <div class="approved-pill">✓ Approved</div>
+          </div>
+          <div class="ai-msg-text">
+            "You seem to bake lots of cakes — or you're opening a Bath &amp; Body Works in your garage. Either way, we'd like to be there. Your vanilla extract is on us."
+          </div>
+          <div class="ai-feedback-label">Help us write better messages (used for model improvement only)</div>
+          <div class="ai-feedback-btns">
+            <button class="fb-btn" onclick="selectFeedback(this)">😂 Loved it</button>
+            <button class="fb-btn" onclick="selectFeedback(this)">❤️ Felt seen</button>
+            <button class="fb-btn" onclick="selectFeedback(this)">👎 Missed the mark</button>
+          </div>
+        </div>
+
+        <div class="reward-block">
+          <div class="reward-icon">🌿</div>
+          <div class="reward-info">
+            <div class="reward-tag-sm">Your reward</div>
+            <div class="reward-name-lg">Pure vanilla extract</div>
+            <div class="reward-sub-sm">Added free to your next order</div>
+          </div>
+          <div class="reward-free">Free</div>
+        </div>
+
+        <button class="claim-btn" onclick="claimDesktop(this)">Claim free vanilla extract →</button>
+      </div>
+
+      <div class="md-right">
+        <div class="progress-section" style="margin-bottom:28px;">
+          <div class="md-section-label">Your loyalty score</div>
+          <div class="prog-header">
+            <div class="prog-label">Vanilla extract</div>
+            <div class="prog-val"><span>50</span> / 100 pts · next reward</div>
+          </div>
+          <div class="prog-track"><div class="prog-fill"></div></div>
+          <div class="milestone-row">
+            <div class="ms-item hit"><div class="ms-pip"></div><div class="ms-val">50 — 10% off</div></div>
+            <div class="ms-item"><div class="ms-pip"></div><div class="ms-val">100 — free item</div></div>
+            <div class="ms-item"><div class="ms-pip"></div><div class="ms-val">150 — free delivery</div></div>
+            <div class="ms-item"><div class="ms-pip"></div><div class="ms-val">200 — Instacart+ trial</div></div>
+          </div>
+        </div>
+
+        <div class="streak-history">
+          <div class="history-label">Purchase history · last 16 orders</div>
+          <div class="history-grid">
+            <div class="h-cell h-preferred">10</div>
+            <div class="h-cell h-preferred">10</div>
+            <div class="h-cell h-other">5</div>
+            <div class="h-cell h-preferred">10</div>
+            <div class="h-cell h-preferred">10</div>
+            <div class="h-cell h-other">5</div>
+            <div class="h-cell h-preferred">10</div>
+            <div class="h-cell h-empty"></div>
+            <div class="h-cell h-empty"></div>
+            <div class="h-cell h-preferred" style="opacity:0.4">10</div>
+            <div class="h-cell h-empty"></div>
+            <div class="h-cell h-preferred" style="opacity:0.4">10</div>
+            <div class="h-cell h-empty"></div>
+            <div class="h-cell h-empty"></div>
+            <div class="h-cell h-empty"></div>
+            <div class="h-cell h-empty"></div>
+          </div>
+          <div class="history-legend">
+            <div class="legend-item"><div class="legend-dot" style="background:var(--green)"></div>Preferred brand (10 pts)</div>
+            <div class="legend-item"><div class="legend-dot" style="background:var(--green-mid)"></div>Any brand (5 pts)</div>
+            <div class="legend-item"><div class="legend-dot" style="background:var(--cream-dark);border:1px solid #ddd"></div>Not ordered</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- MOBILE -->
+<section id="mobile" style="max-width:1200px;margin:0 auto;">
+  <div class="mobile-section-grid">
+    <div class="mobile-copy reveal">
+      <div class="section-eyebrow">The feature · Mobile</div>
+      <h2 class="section-title">Same moment,<br>on the go.</h2>
+      <p class="section-body">The milestone unlock appears as a bottom sheet over the home screen. Familiar Instacart patterns, zero new navigation required.</p>
+
+      <ul class="feature-list">
+        <li class="feature-item">
+          <div class="feature-icon"><i class="fa-solid fa-arrow-trend-up"></i></div>
+          <div class="feature-text">
+            <div class="feature-title">Category-level tracking</div>
+            <div class="feature-desc">Streaks survive substitutions. Preferred brand = 10pts, any brand = 5pts.</div>
+          </div>
+        </li>
+        <li class="feature-item">
+          <div class="feature-icon">
+  <i class="fa-solid fa-wand-magic-sparkles"></i>
+</div>
+          <div class="feature-text">
+            <div class="feature-title">AI-personalised message</div>
+            <div class="feature-desc">LLM-generated, vetted by a second LLM, approved by a human before it sends.</div>
+          </div>
+        </li>
+        <li class="feature-item">
+          <div class="feature-icon">
+  <i class="fa-solid fa-gift"></i>
+</div>
+          <div class="feature-text">
+            <div class="feature-title">One-tap claim</div>
+            <div class="feature-desc">Free item added to next order instantly. Stacks up to $20 total per order.</div>
+          </div>
+        </li>
+        <li class="feature-item">
+          <div class="feature-icon">
+  <i class="fa-solid fa-sliders"></i>
+</div>
+          <div class="feature-text">
+            <div class="feature-title">Feedback as training signal</div>
+            <div class="feature-desc">Reactions feed back into the message model — not shown as social counts.</div>
+          </div>
+        </li>
+      </ul>
+    </div>
+
+    <div class="phone-wrap reveal">
+      <div class="phone">
+        <div class="phone-status"><span>9:41</span><span>●●●</span></div>
+        <div class="phone-bg">
+          <div class="phone-bg-logo">Instacart</div>
+          <div class="phone-bg-search">Search stores and products</div>
+          <div class="phone-bg-label">Your InstaLoop streaks</div>
+          <div class="phone-mini-cards">
+            <div class="phone-mini"><div class="phone-mini-icon">🌿</div><div class="phone-mini-name">Vanilla</div><div class="phone-mini-score">50 pts</div></div>
+            <div class="phone-mini"><div class="phone-mini-icon">🥛</div><div class="phone-mini-name">Dairy</div><div class="phone-mini-score">30 pts</div></div>
+            <div class="phone-mini"><div class="phone-mini-icon">🥚</div><div class="phone-mini-name">Eggs</div><div class="phone-mini-score">20 pts</div></div>
+          </div>
+        </div>
+
+        <div class="phone-overlay">
+          <div class="phone-sheet">
+            <div class="phone-handle"></div>
+            <div class="phone-confetti">
+              <div class="phone-burst">🎉</div>
+            </div>
+            <div class="phone-body">
+              <div class="p-milestone-label">Milestone unlocked</div>
+              <div class="p-milestone-title">50 points, Ashley.</div>
+
+              <div class="p-ai-card">
+                <div class="p-ai-tag"><div class="p-ai-dot"></div>InstaLoop says · ✓ Approved</div>
+                <div class="p-ai-text">"You seem to bake lots of cakes — or you're opening a Bath &amp; Body Works in your garage. Either way, we'd like to be there."</div>
+                <div class="p-fb-row">
+                  <button class="p-fb-btn" onclick="this.classList.toggle('active')">😂 Loved it</button>
+                  <button class="p-fb-btn" onclick="this.classList.toggle('active')">❤️ Felt seen</button>
+                  <button class="p-fb-btn" onclick="this.classList.toggle('active')">👎 Missed it</button>
+                </div>
+              </div>
+
+              <div class="p-reward">
+                <div class="p-reward-icon">🌿</div>
+                <div>
+                  <div class="p-reward-name">Pure vanilla extract</div>
+                  <div class="p-reward-sub">Free on your next order</div>
+                </div>
+                <div class="p-reward-free">Free</div>
+              </div>
+
+              <button class="p-claim">Claim free vanilla extract</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- AI / LLM SECTION -->
+<section id="ai" style="max-width:1200px;margin:0 auto;">
+  <div class="section-eyebrow">The AI layer</div>
+  <h2 class="section-title">LLM-as-judge meets<br>human-in-the-loop.</h2>
+  <p class="section-body">The personalised message is the soul of InstaLoop. Getting it right means knowing when to trust the model and when to ask a human.</p>
+
+  <div class="llm-intro-grid reveal">
+    <div class="pipeline-diagram">
+      <div class="pipeline-step">
+        <div class="pipeline-left">
+          <div class="p-step-dot step-gen">1</div>
+          <div class="p-step-line"></div>
+        </div>
+        <div class="p-step-content">
+          <div class="p-step-title">LLM generates message</div>
+          <div class="p-step-desc">Purchase history fed as context. Model produces a personalised quip — warm, specific, never intrusive.</div>
+        </div>
+      </div>
+      <div class="pipeline-step">
+        <div class="pipeline-left">
+          <div class="p-step-dot step-judge">2</div>
+          <div class="p-step-line"></div>
+        </div>
+        <div class="p-step-content">
+          <div class="p-step-title">LLM-as-judge evaluates</div>
+          <div class="p-step-desc">A second model scores the message for brand safety, tone, and potential harm. Auto-approves clean messages. Flags anything ambiguous.</div>
+        </div>
+      </div>
+      <div class="pipeline-step">
+        <div class="pipeline-left">
+          <div class="p-step-dot step-human">3</div>
+          <div class="p-step-line"></div>
+        </div>
+        <div class="p-step-content">
+          <div class="p-step-title">Human reviewer (flagged only)</div>
+          <div class="p-step-desc">Flagged messages route to a demographic owner who can approve, edit inline, or reject. Volume is low — the LLM handles the bulk.</div>
+        </div>
+      </div>
+      <div class="pipeline-step">
+        <div class="pipeline-left">
+          <div class="p-step-dot step-send">4</div>
+          <div class="p-step-line"></div>
+        </div>
+        <div class="p-step-content">
+          <div class="p-step-title">Message sends + feedback collected</div>
+          <div class="p-step-desc">User reaction (Loved it / Felt seen / Missed the mark) feeds back into the generation model. Not a social mechanic — a training signal.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Moderation panel -->
+    <div class="mod-panel">
+      <div class="mod-header">
+        <div>
+          <div class="mod-header-title">Message review queue</div>
+          <div class="mod-header-sub">Flagged by LLM-as-judge · awaiting human approval</div>
+        </div>
+        <div class="mod-badge">2 pending</div>
+      </div>
+
+      <div class="mod-item">
+        <div class="mod-item-header">
+          <div><div class="mod-user">User #48821</div><div class="mod-cat">Energy drinks · 12 orders</div></div>
+          <div class="mod-verdict-pill verdict-flagged">⚠ Flagged</div>
+        </div>
+        <div class="mod-msg-display">"Still chasing that deadline? You've earned a free Monster."</div>
+        <div class="mod-reason">Judge: assumes stress or overwork — could feel intrusive to some users.</div>
+        <div class="mod-edit-label">Edit before sending</div>
+        <textarea class="mod-textarea" rows="2" id="edit1">"Twelve energy drinks in and still going strong. Respect. Your next one's on us."</textarea>
+        <div class="mod-actions">
+          <button class="mod-btn mod-approve" onclick="approveMsg(this)">✓ Approve edited</button>
+          <button class="mod-btn mod-send-edit" onclick="regenerate(this)">↺ Regenerate</button>
+          <button class="mod-btn mod-reject" onclick="rejectMsg(this)">✕ Reject</button>
+        </div>
+      </div>
+
+      <div class="mod-item" id="mod-item-2">
+        <div class="mod-item-header">
+          <div><div class="mod-user">User #51203</div><div class="mod-cat">Wine · 6 orders</div></div>
+          <div class="mod-verdict-pill verdict-flagged">⚠ Flagged</div>
+        </div>
+        <div class="mod-msg-display">"Rough week? We see you. Your next bottle's on us."</div>
+        <div class="mod-reason">Judge: implies emotional distress tied to alcohol consumption. High rejection risk.</div>
+        <div class="mod-edit-label">Edit before sending</div>
+        <textarea class="mod-textarea" rows="2" id="edit2">"You have impeccable taste and consistent commitment. Your next bottle is on us."</textarea>
+        <div class="mod-actions">
+          <button class="mod-btn mod-approve" onclick="approveMsg(this)">✓ Approve edited</button>
+          <button class="mod-btn mod-send-edit" onclick="regenerate(this)">↺ Regenerate</button>
+          <button class="mod-btn mod-reject" onclick="rejectMsg(this)">✕ Reject</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4 sample cards -->
+  <div class="samples-full-grid reveal">
+    <div class="sample-card">
+      <div class="sc-header">
+        <span class="sc-cat">Vanilla extract · 5 orders</span>
+        <span class="sc-badge badge-approved">✓ Approved</span>
+      </div>
+      <div class="sc-text">"You seem to bake lots of cakes — or you're opening a Bath &amp; Body Works in your garage. Either way, we'd like to be there."</div>
+      <div class="sc-reason"><strong>Judge:</strong> Playful, two interpretations, no personal assumptions. Safe to auto-send.</div>
+    </div>
+    <div class="sample-card">
+      <div class="sc-header">
+        <span class="sc-cat">Coffee · 8 orders</span>
+        <span class="sc-badge badge-approved">✓ Approved</span>
+      </div>
+      <div class="sc-text">"You order coffee so consistently your shopper probably starts brewing before they even accept the batch."</div>
+      <div class="sc-reason"><strong>Judge:</strong> Warm, observational, no lifestyle assumptions. Auto-approved.</div>
+    </div>
+    <div class="sample-card">
+      <div class="sc-header">
+        <span class="sc-cat">Energy drinks · 12 orders</span>
+        <span class="sc-badge badge-flagged">⚠ Flagged</span>
+      </div>
+      <div class="sc-text">"Still chasing that deadline? You've earned a free Monster."</div>
+      <div class="sc-reason"><strong>Judge:</strong> Assumes stress or overwork — could feel intrusive. Routed to human reviewer.</div>
+    </div>
+    <div class="sample-card">
+      <div class="sc-header">
+        <span class="sc-cat">Wine · 6 orders</span>
+        <span class="sc-badge badge-rejected">✗ Rejected</span>
+      </div>
+      <div class="sc-text">"Rough week? We see you. Your next bottle's on us."</div>
+      <div class="sc-reason"><strong>Judge:</strong> Implies emotional distress tied to alcohol. Rejected — replacement message generated.</div>
+    </div>
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- CONTACT -->
+<section class="contact-section" id="contact">
+  <div class="contact-inner">
+    <div>
+      <h2 class="contact-title">Let's talk<br>about this.</h2>
+      <p class="contact-body">I'm Swasti Choubey — an AI PM based in India with a Master's in CS from UC Irvine. I built InstaLoop because I couldn't apply through the form, and figured showing up with product thinking was better than not showing up at all.</p>
+    </div>
+    <div class="contact-links">
+      <a href="mailto:choubeyswasti@gmail.com" class="contact-link primary">
+        <div class="contact-link-icon icon-email">✉</div>
+        <div class="contact-link-text">
+          <div class="contact-link-label">Email</div>
+          <div class="contact-link-val">choubeyswasti@gmail.com</div>
+        </div>
+      </a>
+      <a href="https://linkedin.com/in/swasti-choubey" target="_blank" class="contact-link">
+        <div class="contact-link-icon icon-li">in</div>
+        <div class="contact-link-text">
+          <div class="contact-link-label">LinkedIn</div>
+          <div class="contact-link-val">linkedin.com/in/swasti-choubey</div>
+        </div>
+      </a>
+      <a href="https://swastichoubey.netlify.app" target="_blank" class="contact-link">
+        <div class="contact-link-icon icon-web">↗</div>
+        <div class="contact-link-text">
+          <div class="contact-link-label">Portfolio</div>
+          <div class="contact-link-val">swastichoubey.netlify.app</div>
+        </div>
+      </a>
+    </div>
+  </div>
+</section>
+
+<script>
+// Scroll reveal
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); } });
+}, { threshold: 0.1 });
+
+document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+// Feedback
+function selectFeedback(btn) {
+  btn.closest('.ai-feedback-btns').querySelectorAll('.fb-btn').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+}
+
+// Desktop claim
+function claimDesktop(btn) {
+  btn.textContent = '✓ Free vanilla extract added to next order';
+  btn.style.background = 'var(--green-dark)';
+  btn.disabled = true;
+}
+
+// Moderation actions
+function approveMsg(btn) {
+  const item = btn.closest('.mod-item');
+  item.style.opacity = '0.45';
+  item.style.transition = 'opacity 0.3s';
+  const verdict = item.querySelector('.mod-verdict-pill');
+  verdict.textContent = '✓ Approved';
+  verdict.className = 'mod-verdict-pill verdict-approved';
+  btn.closest('.mod-actions').querySelectorAll('.mod-btn').forEach(b => b.disabled = true);
+  updateBadge();
+}
+
+function rejectMsg(btn) {
+  const item = btn.closest('.mod-item');
+  item.style.opacity = '0.45';
+  item.style.transition = 'opacity 0.3s';
+  const verdict = item.querySelector('.mod-verdict-pill');
+  verdict.textContent = '✗ Rejected';
+  verdict.style.background = '#fde8e8';
+  verdict.style.color = '#c42b2b';
+  btn.closest('.mod-actions').querySelectorAll('.mod-btn').forEach(b => b.disabled = true);
+  updateBadge();
+}
+
+function regenerate(btn) {
+  const item = btn.closest('.mod-item');
+  const ta = item.querySelector('textarea');
+  ta.value = 'Regenerating…';
+  ta.disabled = true;
+  setTimeout(() => {
+    ta.value = '"Consistent. Reliable. A true connoisseur. Your next order is on us."';
+    ta.disabled = false;
+  }, 900);
+}
+
+let pending = 2;
+function updateBadge() {
+  pending = Math.max(0, pending - 1);
+  document.querySelector('.mod-badge').textContent = pending + ' pending';
+}
+</script>
+</body>
+</html>

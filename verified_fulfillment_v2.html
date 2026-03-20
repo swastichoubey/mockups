@@ -1,0 +1,802 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Verified Fulfillment — A Feature Proposal by Swasti Choubey</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,500;0,9..144,600;1,9..144,300;1,9..144,500&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --green: #43B02A; --green-dark: #2d7a1c; --green-light: #e8f7e3; --green-mid: #a8dba0;
+  --navy: #0f1923; --navy-mid: #1a2835; --navy-light: #243547;
+  --cream: #faf8f4; --cream-dark: #f0ede6;
+  --ink: #1a1a18; --ink-mid: #4a4a46; --ink-light: #9a9a94;
+  --amber: #d97706; --amber-light: #fffbeb;
+  --red: #dc2626; --red-light: #fef2f2;
+  --blue: #2563eb; --blue-light: #eff6ff;
+  --nav-h: 64px;
+}
+html { scroll-behavior: smooth; }
+body { font-family: 'DM Sans', sans-serif; background: var(--cream); color: var(--ink); line-height: 1.6; }
+
+/* NAV */
+nav {
+  position: fixed; top: 0; left: 0; right: 0; height: var(--nav-h);
+  background: rgba(15,25,35,0.96); backdrop-filter: blur(12px);
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 48px; z-index: 100;
+  border-bottom: 0.5px solid rgba(255,255,255,0.06);
+}
+.nav-logo { font-family: 'Fraunces', serif; font-size: 18px; color: white; display: flex; align-items: center; gap: 10px; }
+.nav-badge { background: rgba(67,176,42,0.2); border: 1px solid rgba(67,176,42,0.3); border-radius: 20px; padding: 2px 10px; font-family: 'DM Sans', sans-serif; font-size: 11px; font-weight: 600; color: var(--green); }
+.nav-links { display: flex; gap: 28px; list-style: none; }
+.nav-links a { font-size: 13px; font-weight: 500; color: rgba(255,255,255,0.5); text-decoration: none; transition: color 0.15s; }
+.nav-links a:hover { color: white; }
+
+/* LAYOUT */
+.wrap { max-width: 1200px; margin: 0 auto; padding: 0 48px; }
+.section-divider { width: 100%; height: 0.5px; background: rgba(0,0,0,0.07); }
+.reveal { opacity: 0; transform: translateY(20px); transition: opacity 0.65s ease, transform 0.65s ease; }
+.reveal.visible { opacity: 1; transform: translateY(0); }
+
+@keyframes fadeUp { from{opacity:0;transform:translateY(16px)} to{opacity:1;transform:translateY(0)} }
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.3} }
+@keyframes pulse { 0%,100%{transform:scale(1);opacity:1} 50%{transform:scale(1.15);opacity:0.7} }
+@keyframes scanLine { 0%,100%{top:10%;opacity:0} 10%{opacity:1} 50%{top:82%} 90%{opacity:1} }
+@keyframes slideDown { from{opacity:0;transform:translateY(-8px)} to{opacity:1;transform:translateY(0)} }
+
+/* HERO */
+.hero-bg { background: var(--navy); padding: calc(var(--nav-h) + 80px) 0 80px; }
+.hero-inner { max-width: 1200px; margin: 0 auto; padding: 0 48px; display: grid; grid-template-columns: 1fr 1fr; gap: 64px; align-items: center; }
+.hero-eyebrow { font-size: 11px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--green); margin-bottom: 16px; animation: fadeUp 0.5s ease 0.1s both; }
+.hero-title { font-family: 'Fraunces', serif; font-size: clamp(34px,3.5vw,52px); line-height: 1.1; color: white; margin-bottom: 20px; animation: fadeUp 0.5s ease 0.2s both; }
+.hero-title em { font-style: italic; color: var(--green); }
+.hero-body { font-size: 16px; line-height: 1.75; color: rgba(255,255,255,0.6); margin-bottom: 28px; animation: fadeUp 0.5s ease 0.3s both; }
+.hero-tags { display: flex; flex-wrap: wrap; gap: 8px; animation: fadeUp 0.5s ease 0.35s both; }
+.hero-tag { background: rgba(255,255,255,0.06); border: 0.5px solid rgba(255,255,255,0.12); border-radius: 20px; padding: 5px 14px; font-size: 12px; font-weight: 500; color: rgba(255,255,255,0.65); }
+.hero-cards { display: flex; flex-direction: column; gap: 14px; animation: fadeUp 0.5s ease 0.3s both; }
+.reddit-card { background: #1a1c1e; border-radius: 14px; border: 0.5px solid rgba(255,255,255,0.06); overflow: hidden; }
+.reddit-hdr { background: #ff4500; padding: 8px 14px; display: flex; align-items: center; gap: 8px; }
+.reddit-r { width: 18px; height: 18px; border-radius: 50%; background: white; display: flex; align-items: center; justify-content: center; font-size: 9px; font-weight: 800; color: #ff4500; flex-shrink: 0; }
+.reddit-hdr-text { font-size: 11px; color: white; font-weight: 500; }
+.reddit-body-text { padding: 14px 16px; }
+.reddit-post { font-size: 13px; font-weight: 600; color: rgba(255,255,255,0.85); margin-bottom: 8px; line-height: 1.4; }
+.reddit-comment { font-size: 12px; color: rgba(255,255,255,0.5); line-height: 1.55; font-style: italic; }
+.reddit-comment span { color: var(--amber); font-style: normal; font-weight: 500; }
+
+/* SECTION HEADERS */
+.section-eyebrow { font-size: 11px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--green); margin-bottom: 12px; }
+.section-title { font-family: 'Fraunces', serif; font-size: clamp(28px,3vw,42px); line-height: 1.15; color: var(--ink); margin-bottom: 16px; }
+.section-body { font-size: 16px; line-height: 1.75; color: var(--ink-mid); max-width: 600px; }
+
+/* VERIFICATION SECTION */
+.verify-bg { background: var(--navy); }
+.verify-inner { max-width: 1200px; margin: 0 auto; padding: 96px 48px; }
+.verify-title { font-family: 'Fraunces', serif; font-size: clamp(28px,3vw,42px); line-height: 1.15; color: white; margin-bottom: 12px; }
+.verify-body { font-size: 16px; line-height: 1.75; color: rgba(255,255,255,0.55); max-width: 600px; margin-bottom: 48px; }
+.verify-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: start; }
+
+.cron-card { background: var(--navy-light); border-radius: 20px; border: 0.5px solid rgba(255,255,255,0.08); overflow: hidden; }
+.cron-header { padding: 18px 22px; border-bottom: 0.5px solid rgba(255,255,255,0.06); display: flex; align-items: center; justify-content: space-between; }
+.cron-title { font-size: 13px; font-weight: 600; color: white; }
+.cron-sub { font-size: 11px; color: rgba(255,255,255,0.4); margin-top: 2px; }
+.cron-badge { background: rgba(67,176,42,0.15); border: 1px solid rgba(67,176,42,0.25); border-radius: 20px; padding: 3px 10px; font-size: 11px; font-weight: 600; color: var(--green); display: flex; align-items: center; gap: 5px; }
+.cron-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--green); animation: pulse 1.5s ease infinite; }
+.cron-body { padding: 20px 22px; }
+.cron-step { display: flex; gap: 14px; align-items: flex-start; padding-bottom: 20px; position: relative; }
+.cron-step::after { content: ''; position: absolute; left: 17px; top: 36px; bottom: 0; width: 1.5px; background: rgba(255,255,255,0.07); }
+.cron-step:last-child::after { display: none; }
+.cron-step:last-child { padding-bottom: 0; }
+.cron-icon { width: 34px; height: 34px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 15px; flex-shrink: 0; z-index: 1; }
+.ci-scan { background: rgba(37,99,235,0.2); } .ci-match { background: rgba(67,176,42,0.2); } .ci-flag { background: rgba(217,119,6,0.2); } .ci-block { background: rgba(220,38,38,0.2); }
+.cron-step-title { font-size: 13px; font-weight: 600; color: white; margin-bottom: 3px; }
+.cron-step-desc { font-size: 12px; color: rgba(255,255,255,0.45); line-height: 1.5; }
+
+.flag-panel { background: var(--navy-light); border-radius: 20px; border: 0.5px solid rgba(255,255,255,0.08); overflow: hidden; }
+.flag-header { padding: 18px 22px; border-bottom: 0.5px solid rgba(255,255,255,0.06); display: flex; align-items: center; justify-content: space-between; }
+.flag-title { font-size: 13px; font-weight: 600; color: white; }
+.flag-sub { font-size: 11px; color: rgba(255,255,255,0.4); margin-top: 2px; }
+.flag-count { background: rgba(220,38,38,0.2); border: 1px solid rgba(220,38,38,0.3); border-radius: 20px; padding: 3px 10px; font-size: 11px; font-weight: 600; color: #f87171; }
+.flag-body { padding: 16px 22px; display: flex; flex-direction: column; gap: 12px; }
+.flag-item { background: rgba(255,255,255,0.03); border: 0.5px solid rgba(255,255,255,0.06); border-radius: 14px; padding: 14px 16px; transition: all 0.3s; }
+.flag-item.resolved { opacity: 0.4; }
+.flag-item-top { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+.flag-avatar { width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 600; flex-shrink: 0; }
+.fa-flagged { background: rgba(220,38,38,0.2); color: #f87171; border: 1.5px solid rgba(220,38,38,0.3); }
+.fa-clear { background: rgba(67,176,42,0.2); color: var(--green); border: 1.5px solid rgba(67,176,42,0.3); }
+.flag-name { font-size: 13px; font-weight: 600; color: white; }
+.flag-id { font-size: 11px; color: rgba(255,255,255,0.4); }
+.flag-reason { background: rgba(220,38,38,0.08); border-left: 2px solid rgba(220,38,38,0.4); border-radius: 0 8px 8px 0; padding: 8px 12px; font-size: 11.5px; color: rgba(255,255,255,0.55); line-height: 1.5; margin-bottom: 10px; }
+.flag-reason.clear { background: rgba(67,176,42,0.08); border-left-color: rgba(67,176,42,0.4); }
+.flag-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.flag-btn { padding: 6px 14px; border-radius: 8px; font-family: 'DM Sans', sans-serif; font-size: 11px; font-weight: 600; cursor: pointer; border: none; transition: all 0.15s; }
+.fb-suspend { background: rgba(220,38,38,0.2); color: #f87171; border: 1px solid rgba(220,38,38,0.25); }
+.fb-review { background: rgba(37,99,235,0.2); color: #93c5fd; border: 1px solid rgba(37,99,235,0.25); }
+.fb-clear { background: rgba(67,176,42,0.2); color: var(--green); border: 1px solid rgba(67,176,42,0.25); }
+
+/* CHECKLIST SECTION */
+.checklist-section { padding: 96px 0; }
+.split-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 64px; align-items: start; margin-top: 56px; }
+
+/* PHONE */
+.phone { width: 320px; background: var(--cream); border-radius: 40px; overflow: hidden; border: 0.5px solid rgba(0,0,0,0.1); box-shadow: 0 32px 80px rgba(0,0,0,0.16); position: relative; }
+.phone-status { display: flex; justify-content: space-between; padding: 12px 22px 0; font-size: 11px; font-weight: 600; color: var(--ink); }
+
+/* SHOPPER PHONE */
+.sp-header { background: var(--navy); padding: 14px 18px; }
+.sp-header-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+.sp-header-label { font-size: 10px; color: rgba(255,255,255,0.5); }
+.sp-header-title { font-family: 'Fraunces', serif; font-size: 17px; color: white; }
+.sp-progress { }
+.sp-prog-label { font-size: 10px; color: rgba(255,255,255,0.5); margin-bottom: 5px; display: flex; justify-content: space-between; }
+.sp-prog-track { height: 4px; background: rgba(255,255,255,0.1); border-radius: 2px; overflow: hidden; }
+.sp-prog-fill { height: 100%; background: var(--green); border-radius: 2px; width: 62.5%; transition: width 0.4s ease; }
+
+.sp-body { padding: 12px 16px; max-height: 520px; overflow-y: auto; }
+
+.sp-aisle { margin-bottom: 14px; }
+.sp-aisle-label { font-size: 10px; font-weight: 600; letter-spacing: 0.07em; text-transform: uppercase; color: var(--ink-light); margin-bottom: 8px; padding: 4px 8px; background: var(--cream-dark); border-radius: 6px; display: inline-block; }
+
+.sp-item { background: white; border-radius: 12px; border: 0.5px solid rgba(0,0,0,0.07); padding: 10px 12px; margin-bottom: 6px; transition: all 0.2s; }
+.sp-item.got { background: var(--green-light); border-color: var(--green-mid); }
+.sp-item.oos { background: #fef2f2; border-color: #fca5a5; opacity: 0.7; }
+.sp-item.subbing { background: #fffbeb; border-color: #fcd34d; }
+
+.sp-item-row { display: flex; align-items: center; gap: 8px; }
+.sp-item-name { font-size: 12px; font-weight: 500; color: var(--ink); flex: 1; }
+.sp-item-qty { font-size: 11px; color: var(--ink-light); }
+
+.sp-item-btns { display: flex; gap: 5px; margin-top: 7px; }
+.sp-btn { padding: 4px 9px; border-radius: 7px; font-family: 'DM Sans', sans-serif; font-size: 10px; font-weight: 600; cursor: pointer; border: none; transition: all 0.15s; }
+.sp-btn-got { background: var(--green); color: white; }
+.sp-btn-got:hover { background: var(--green-dark); }
+.sp-btn-oos { background: #fef2f2; color: var(--red); border: 1px solid #fca5a5; }
+.sp-btn-sub { background: #fffbeb; color: var(--amber); border: 1px solid #fcd34d; }
+.sp-btn-got:disabled, .sp-btn-oos:disabled, .sp-btn-sub:disabled { opacity: 0.4; cursor: default; }
+
+.sp-status-tag { font-size: 10px; font-weight: 600; padding: 2px 7px; border-radius: 10px; }
+.tag-got { background: var(--green); color: white; }
+.tag-oos { background: #fef2f2; color: var(--red); }
+.tag-sub { background: #fffbeb; color: var(--amber); }
+
+/* Substitution modal */
+.sub-modal { display: none; position: absolute; inset: 0; background: rgba(15,15,12,0.75); z-index: 20; align-items: flex-end; }
+.sub-modal.open { display: flex; animation: fadeUp 0.3s ease both; }
+.sub-sheet { background: var(--cream); width: 100%; border-radius: 24px 24px 0 0; padding: 0 0 20px; max-height: 85%; overflow-y: auto; }
+.sub-handle { width: 32px; height: 3px; background: #d4d0c8; border-radius: 2px; margin: 10px auto 0; }
+.sub-header { padding: 12px 18px 0; }
+.sub-title { font-family: 'Fraunces', serif; font-size: 16px; color: var(--ink); margin-bottom: 2px; }
+.sub-sub { font-size: 11px; color: var(--ink-light); margin-bottom: 12px; }
+.sub-ai-tag { display: flex; align-items: center; gap: 5px; font-size: 10px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--green); margin-bottom: 10px; }
+.sub-ai-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--green); animation: blink 1.4s infinite; }
+.sub-items { padding: 0 18px; display: flex; flex-direction: column; gap: 7px; }
+.sub-option { background: white; border-radius: 12px; border: 1.5px solid transparent; padding: 10px 12px; cursor: pointer; transition: all 0.15s; display: flex; align-items: center; gap: 10px; }
+.sub-option:hover { border-color: var(--green-mid); }
+.sub-option.selected { border-color: var(--green); background: var(--green-light); }
+.sub-option-icon { font-size: 22px; flex-shrink: 0; }
+.sub-option-info { flex: 1; }
+.sub-option-name { font-size: 12px; font-weight: 600; color: var(--ink); }
+.sub-option-meta { font-size: 10px; color: var(--ink-light); margin-top: 1px; }
+.sub-option-tags { display: flex; gap: 4px; margin-top: 4px; }
+.sub-tag { font-size: 9px; font-weight: 600; padding: 1px 6px; border-radius: 6px; }
+.sub-tag-ing { background: var(--green-light); color: var(--green-dark); }
+.sub-tag-price { background: #eff6ff; color: var(--blue); }
+.sub-option-price { font-family: 'Fraunces', serif; font-size: 14px; color: var(--ink); flex-shrink: 0; }
+.sub-actions { padding: 12px 18px 0; display: flex; gap: 8px; }
+.sub-send { flex: 1; background: var(--green); color: white; border: none; border-radius: 10px; padding: 11px; font-family: 'DM Sans', sans-serif; font-size: 12px; font-weight: 600; cursor: pointer; }
+.sub-cancel { background: var(--cream-dark); color: var(--ink-mid); border: none; border-radius: 10px; padding: 11px 14px; font-family: 'DM Sans', sans-serif; font-size: 12px; cursor: pointer; }
+
+/* CUSTOMER PHONE */
+.cp-header { background: var(--green); padding: 14px 18px; }
+.cp-header-label { font-size: 10px; color: rgba(255,255,255,0.7); margin-bottom: 2px; }
+.cp-header-title { font-family: 'Fraunces', serif; font-size: 17px; color: white; }
+.cp-body { padding: 14px 18px; }
+
+.cp-shopper { display: flex; align-items: center; gap: 10px; background: white; border-radius: 12px; padding: 12px; border: 0.5px solid rgba(0,0,0,0.06); margin-bottom: 12px; }
+.cp-avatar { width: 38px; height: 38px; border-radius: 50%; background: var(--green-light); display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; color: var(--green-dark); flex-shrink: 0; position: relative; }
+.cp-verified-ring { position: absolute; inset: -2px; border-radius: 50%; border: 1.5px solid var(--green); }
+.cp-shopper-name { font-size: 12px; font-weight: 600; color: var(--ink); }
+.cp-shopper-sub { font-size: 10px; color: var(--ink-mid); }
+.cp-vbadge { display: flex; align-items: center; gap: 3px; background: var(--green-light); border: 1px solid var(--green-mid); border-radius: 20px; padding: 3px 8px; font-size: 10px; font-weight: 600; color: var(--green-dark); margin-left: auto; }
+
+.cp-steps { display: flex; flex-direction: column; gap: 0; margin-bottom: 12px; }
+.cp-step { display: flex; align-items: flex-start; gap: 10px; padding-bottom: 12px; position: relative; }
+.cp-step::after { content: ''; position: absolute; left: 12px; top: 26px; bottom: 0; width: 1.5px; }
+.cp-step.done::after { background: var(--green); }
+.cp-step.active::after, .cp-step.pending::after { background: var(--cream-dark); }
+.cp-step:last-child::after { display: none; }
+.cp-step:last-child { padding-bottom: 0; }
+.cp-pip { width: 24px; height: 24px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; z-index: 1; }
+.pp-done { background: var(--green); }
+.pp-active { background: var(--green); animation: pulse 1.5s ease infinite; }
+.pp-pending { background: var(--cream-dark); border: 1.5px solid #ddd; }
+.cp-step-title-done { font-size: 11px; font-weight: 600; color: var(--green-dark); padding-top: 3px; }
+.cp-step-title-active { font-size: 11px; font-weight: 600; color: var(--ink); padding-top: 3px; }
+.cp-step-title-pending { font-size: 11px; color: var(--ink-light); padding-top: 3px; }
+.cp-step-time { font-size: 10px; color: var(--ink-light); }
+.cp-step-time-active { font-size: 10px; color: var(--green); font-weight: 500; }
+
+.cp-sub-alert { background: #fffbeb; border: 1px solid #fcd34d; border-radius: 10px; padding: 10px 12px; font-size: 11px; color: var(--amber); line-height: 1.5; }
+.cp-sub-alert strong { color: var(--ink); display: block; font-size: 12px; margin-bottom: 3px; }
+.cp-sub-btns { display: flex; gap: 6px; margin-top: 8px; }
+.cp-sub-approve { flex: 1; background: var(--green); color: white; border: none; border-radius: 8px; padding: 7px; font-family: 'DM Sans', sans-serif; font-size: 11px; font-weight: 600; cursor: pointer; }
+.cp-sub-decline { flex: 1; background: white; color: var(--ink-mid); border: 1px solid rgba(0,0,0,0.1); border-radius: 8px; padding: 7px; font-family: 'DM Sans', sans-serif; font-size: 11px; cursor: pointer; }
+
+/* FACE ID SECTION */
+.faceid-bg { background: var(--navy); }
+.faceid-inner { max-width: 1200px; margin: 0 auto; padding: 96px 48px; }
+.faceid-grid { display: grid; grid-template-columns: 1.2fr 1fr; gap: 56px; align-items: start; margin-top: 48px; }
+
+.address-logic-card { background: var(--navy-light); border-radius: 20px; border: 0.5px solid rgba(255,255,255,0.08); overflow: hidden; }
+.alc-header { padding: 18px 22px; border-bottom: 0.5px solid rgba(255,255,255,0.06); }
+.alc-title { font-size: 13px; font-weight: 600; color: white; margin-bottom: 3px; }
+.alc-sub { font-size: 11px; color: rgba(255,255,255,0.4); }
+.alc-body { padding: 20px 22px; display: flex; flex-direction: column; gap: 0; }
+.alc-step { display: flex; gap: 14px; padding-bottom: 20px; position: relative; }
+.alc-step::after { content: ''; position: absolute; left: 17px; top: 36px; bottom: 0; width: 1.5px; background: rgba(255,255,255,0.07); }
+.alc-step:last-child::after { display: none; }
+.alc-step:last-child { padding-bottom: 0; }
+.alc-num { width: 34px; height: 34px; border-radius: 50%; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1); display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600; color: rgba(255,255,255,0.6); flex-shrink: 0; z-index: 1; }
+.alc-num.active { background: rgba(67,176,42,0.2); border-color: rgba(67,176,42,0.4); color: var(--green); }
+.alc-step-title { font-size: 13px; font-weight: 600; color: white; margin-bottom: 4px; padding-top: 6px; }
+.alc-step-desc { font-size: 12px; color: rgba(255,255,255,0.45); line-height: 1.55; }
+.alc-step-tag { display: inline-block; font-size: 10px; font-weight: 600; padding: 2px 8px; border-radius: 6px; margin-top: 5px; }
+.tag-safe { background: rgba(67,176,42,0.15); color: var(--green); }
+.tag-protected { background: rgba(37,99,235,0.15); color: #93c5fd; }
+.tag-fallback { background: rgba(217,119,6,0.15); color: #fbbf24; }
+
+.alc-note { background: rgba(255,255,255,0.03); border: 0.5px solid rgba(255,255,255,0.06); border-radius: 12px; padding: 12px 16px; margin-top: 16px; font-size: 12px; color: rgba(255,255,255,0.45); line-height: 1.6; }
+.alc-note strong { color: rgba(255,255,255,0.7); font-weight: 500; }
+
+/* Face unlock phone */
+.face-phone-col { display: flex; flex-direction: column; gap: 16px; align-items: center; }
+
+.face-phone { width: 280px; background: var(--cream); border-radius: 36px; overflow: hidden; border: 0.5px solid rgba(0,0,0,0.1); box-shadow: 0 24px 64px rgba(0,0,0,0.2); }
+.face-phone-status { display: flex; justify-content: space-between; padding: 11px 20px 0; font-size: 11px; font-weight: 600; color: var(--ink); }
+.face-phone-header { background: var(--navy-mid); padding: 14px 18px; }
+.fph-label { font-size: 10px; color: rgba(255,255,255,0.45); margin-bottom: 2px; }
+.fph-title { font-family: 'Fraunces', serif; font-size: 16px; color: white; }
+.face-phone-body { padding: 16px 18px; text-align: center; }
+
+.face-frame { width: 90px; height: 90px; border-radius: 50%; border: 2.5px dashed var(--green-mid); margin: 0 auto 12px; display: flex; align-items: center; justify-content: center; font-size: 36px; position: relative; animation: pulse 2s ease infinite; }
+.face-scan-line { position: absolute; left: 0; right: 0; height: 2px; background: linear-gradient(90deg, transparent, var(--green), transparent); animation: scanLine 2s ease-in-out infinite; border-radius: 1px; }
+
+.face-instruction { font-size: 12px; color: var(--ink-mid); line-height: 1.5; margin-bottom: 6px; }
+.face-instruction strong { color: var(--ink); }
+
+.face-context { font-size: 11px; color: var(--ink-light); padding: 8px 10px; background: var(--cream-dark); border-radius: 8px; margin-bottom: 10px; line-height: 1.4; }
+
+.face-fallback { font-size: 11px; color: var(--green); font-weight: 500; cursor: pointer; padding-top: 10px; border-top: 0.5px solid rgba(0,0,0,0.06); }
+.face-fallback:hover { color: var(--green-dark); }
+
+.face-success { display: none; padding: 14px 18px; text-align: center; }
+.face-success.show { display: block; animation: fadeUp 0.3s ease both; }
+.face-success-icon { font-size: 32px; margin-bottom: 8px; }
+.face-success-title { font-family: 'Fraunces', serif; font-size: 16px; color: var(--green-dark); margin-bottom: 4px; }
+.face-success-addr { font-size: 12px; color: var(--ink-mid); line-height: 1.5; }
+
+.face-fail-note { background: var(--amber-light); border: 1px solid #fcd34d; border-radius: 10px; padding: 10px 12px; font-size: 11px; color: var(--amber); line-height: 1.5; margin-top: 10px; }
+.face-fail-note strong { color: var(--ink); font-weight: 600; }
+
+/* CONTACT */
+.contact-bg { background: var(--navy); }
+.contact-inner { max-width: 1200px; margin: 0 auto; padding: 80px 48px; display: grid; grid-template-columns: 1fr 1fr; gap: 64px; align-items: center; }
+.contact-title { font-family: 'Fraunces', serif; font-size: clamp(28px,3vw,42px); color: white; line-height: 1.2; margin-bottom: 16px; }
+.contact-body { font-size: 16px; line-height: 1.75; color: rgba(255,255,255,0.55); }
+.contact-links { display: flex; flex-direction: column; gap: 12px; }
+.contact-link { display: flex; align-items: center; gap: 14px; background: rgba(255,255,255,0.04); border: 0.5px solid rgba(255,255,255,0.08); border-radius: 14px; padding: 14px 18px; text-decoration: none; transition: all 0.15s; }
+.contact-link:hover { background: rgba(255,255,255,0.08); border-color: rgba(255,255,255,0.16); }
+.contact-link.primary { background: rgba(67,176,42,0.12); border-color: rgba(67,176,42,0.25); }
+.contact-link.primary:hover { background: rgba(67,176,42,0.22); }
+.cl-icon { width: 38px; height: 38px; border-radius: 10px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 16px; }
+.ci-email { background: rgba(67,176,42,0.18); } .ci-li { background: rgba(37,99,235,0.18); } .ci-web { background: rgba(255,255,255,0.06); }
+.cl-label { font-size: 10px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: rgba(255,255,255,0.35); margin-bottom: 2px; }
+.cl-val { font-size: 14px; font-weight: 500; color: white; }
+
+@media(max-width:900px) {
+  nav { padding: 0 24px; }
+  .hero-inner, .verify-grid, .split-grid, .faceid-grid, .contact-inner { grid-template-columns: 1fr; gap: 32px; }
+  .wrap, .verify-inner, .faceid-inner, .contact-inner { padding-left: 24px; padding-right: 24px; }
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-logo">Verified Fulfillment <span class="nav-badge">Feature proposal</span></div>
+  <ul class="nav-links">
+    <li><a href="#insight">Problem</a></li>
+    <li><a href="#verify">AI Verification</a></li>
+    <li><a href="#checklist">Smart Checklist</a></li>
+    <li><a href="#faceid">Face ID</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<div class="hero-bg" id="insight">
+  <div class="hero-inner">
+    <div>
+      <div class="hero-eyebrow">Feature proposal · Instacart</div>
+      <h1 class="hero-title">Two Reddit threads.<br>One missing feature:<br><em>trust.</em></h1>
+      <p class="hero-body">Customers don't know who is actually fulfilling their order. Shoppers waste time zigzagging through stores. Neither side knows what "done shopping" really means. Verified Fulfillment fixes all three — with transparency, AI-optimised workflows, and identity verification that respects both sides of the marketplace.</p>
+      <div class="hero-tags">
+        <span class="hero-tag">Weekly AI photo scan</span>
+        <span class="hero-tag">AI-optimised shopping checklist</span>
+        <span class="hero-tag">LLM substitution suggestions</span>
+        <span class="hero-tag">Granular live status</span>
+        <span class="hero-tag">Shopper face verification</span>
+      </div>
+    </div>
+    <div class="hero-cards">
+      <div class="reddit-card">
+        <div class="reddit-hdr"><div class="reddit-r">r</div><div class="reddit-hdr-text">r/Instacart · Trust concern</div></div>
+        <div class="reddit-body-text">
+          <div class="reddit-post">"Is this suspicious? Their profile pic shows a mask and hood — only their eyes showing."</div>
+          <div class="reddit-comment">"When this occurs it means someone is using a shared account, or paying someone to use their account because they <span>couldn't pass a background check</span>. Instacart is well aware of this."</div>
+        </div>
+      </div>
+      <div class="reddit-card">
+        <div class="reddit-hdr"><div class="reddit-r">r</div><div class="reddit-hdr-text">r/Instacart · Status confusion</div></div>
+        <div class="reddit-body-text">
+          <div class="reddit-post">"The app says 'done shopping' but they're still in the store — what does that even mean?"</div>
+          <div class="reddit-comment">"We have to hit 'done shopping' to get to the <span>checkout screen</span>. The app sends the notification — but we still need to stand in line, unload, and pay."</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- AI VERIFICATION -->
+<div class="verify-bg" id="verify">
+  <div class="verify-inner">
+    <div class="reveal">
+      <div class="hero-eyebrow">The AI layer</div>
+      <div class="verify-title">Weekly verification, running silently.</div>
+      <div class="verify-body">A cron job scans every shopper's profile photo weekly — checking it against the ID submitted at account creation. No action required unless something's flagged.</div>
+    </div>
+    <div class="verify-grid reveal">
+      <div class="cron-card">
+        <div class="cron-header">
+          <div><div class="cron-title">Verification pipeline</div><div class="cron-sub">Runs weekly · all active shopper accounts</div></div>
+          <div class="cron-badge"><div class="cron-dot"></div>Running</div>
+        </div>
+        <div class="cron-body">
+          <div class="cron-step"><div class="cron-icon ci-scan">🔍</div><div><div class="cron-step-title">Weekly cron triggers scan</div><div class="cron-step-desc">Profile photo extracted. Passport-style criteria checked: face visible, unobstructed, front-facing.</div></div></div>
+          <div class="cron-step"><div class="cron-icon ci-match">✓</div><div><div class="cron-step-title">Face matched against ID on file</div><div class="cron-step-desc">Photo compared against government ID from onboarding using face-matching model. Confidence score generated.</div></div></div>
+          <div class="cron-step"><div class="cron-icon ci-flag">⚠</div><div><div class="cron-step-title">Low-confidence accounts flagged</div><div class="cron-step-desc">Accounts below threshold flagged for human review. Shopper notified to re-submit photo before accepting new batches.</div></div></div>
+          <div class="cron-step"><div class="cron-icon ci-block">✕</div><div><div class="cron-step-title">Non-compliant accounts suspended</div><div class="cron-step-desc">Accounts failing repeated checks or showing signs of sharing are suspended. Trust badge removed from customer view.</div></div></div>
+        </div>
+      </div>
+      <div class="flag-panel">
+        <div class="flag-header">
+          <div><div class="flag-title">Flagged accounts</div><div class="flag-sub">Awaiting human review · this week's scan</div></div>
+          <div class="flag-count" id="flagCount">2 flagged</div>
+        </div>
+        <div class="flag-body">
+          <div class="flag-item" id="fi1">
+            <div class="flag-item-top"><div class="flag-avatar fa-flagged">JR</div><div><div class="flag-name">Shopper #JR-4821</div><div class="flag-id">4 months · 147 orders</div></div></div>
+            <div class="flag-reason">Hooded figure, face obscured. Match confidence: 34% (threshold: 80%). Possible account sharing.</div>
+            <div class="flag-actions">
+              <button class="flag-btn fb-suspend" onclick="flagAction(1)">Suspend account</button>
+              <button class="flag-btn fb-review" onclick="flagAction(1)">Request re-photo</button>
+            </div>
+          </div>
+          <div class="flag-item" id="fi2">
+            <div class="flag-item-top"><div class="flag-avatar fa-clear">MK</div><div><div class="flag-name">Shopper #MK-2203</div><div class="flag-id">11 months · 342 orders</div></div></div>
+            <div class="flag-reason clear">Strong match (91%) but low photo resolution. Likely a camera issue, not identity fraud.</div>
+            <div class="flag-actions">
+              <button class="flag-btn fb-clear" onclick="flagAction(2)">Clear — request better photo</button>
+              <button class="flag-btn fb-review" onclick="flagAction(2)">Escalate</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SMART CHECKLIST -->
+<div id="checklist" class="checklist-section">
+  <div class="wrap">
+    <div class="section-eyebrow reveal">Smart shopper checklist</div>
+    <h2 class="section-title reveal">AI-optimised by aisle.<br>Built for both sides.</h2>
+    <p class="section-body reveal">The shopper gets an AI-sorted checklist organised by store section — no more zigzagging. Each item can be marked, flagged out of stock, or substituted with LLM-suggested alternatives. The customer sees every status change in real time. When all items are resolved, checkout notification fires automatically.</p>
+
+    <div class="split-grid reveal">
+      <!-- SHOPPER PHONE -->
+      <div style="display:flex;flex-direction:column;align-items:center;gap:12px;">
+        <div style="font-size:11px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;color:var(--ink-light);">Shopper view</div>
+        <div class="phone" style="width:320px;">
+          <div class="phone-status"><span>10:08</span><span>●●●</span></div>
+          <div class="sp-header">
+            <div class="sp-header-top">
+              <div><div class="sp-header-label">Batch #IC-48821 · Kroger</div><div class="sp-header-title">Shopping list</div></div>
+              <div style="text-align:right"><div style="font-size:18px;font-weight:600;color:white;" id="itemCount">5/8</div><div style="font-size:10px;color:rgba(255,255,255,0.5)">items done</div></div>
+            </div>
+            <div class="sp-progress">
+              <div class="sp-prog-label"><span>Progress</span><span id="progPct">62%</span></div>
+              <div class="sp-prog-track"><div class="sp-prog-fill" id="progFill"></div></div>
+            </div>
+          </div>
+          <div class="sp-body" id="shopperBody">
+
+            <div class="sp-aisle"><div class="sp-aisle-label">🥛 Dairy · Aisle 2</div>
+              <div class="sp-item got" id="si1"><div class="sp-item-row"><span class="sp-item-name">Organic whole milk</span><span class="sp-item-qty">1 gal</span><span class="sp-status-tag tag-got">✓ Got it</span></div></div>
+              <div class="sp-item got" id="si2"><div class="sp-item-row"><span class="sp-item-name">Greek yogurt</span><span class="sp-item-qty">2×</span><span class="sp-status-tag tag-got">✓ Got it</span></div></div>
+            </div>
+
+            <div class="sp-aisle"><div class="sp-aisle-label">🌿 Baking · Aisle 5</div>
+              <div class="sp-item got" id="si3"><div class="sp-item-row"><span class="sp-item-name">Pure vanilla extract</span><span class="sp-item-qty">2 oz</span><span class="sp-status-tag tag-got">✓ Got it</span></div></div>
+              <div class="sp-item subbing" id="si4">
+                <div class="sp-item-row"><span class="sp-item-name">Almond flour</span><span class="sp-item-qty">1 lb</span><span class="sp-status-tag tag-sub">↔ Sub sent</span></div>
+              </div>
+              <div class="sp-item" id="si5">
+                <div class="sp-item-row"><span class="sp-item-name">Baking powder</span><span class="sp-item-qty">1×</span></div>
+                <div class="sp-item-btns">
+                  <button class="sp-btn sp-btn-got" onclick="markGot(5)">✓ Got it</button>
+                  <button class="sp-btn sp-btn-oos" onclick="markOos(5)">Out of stock</button>
+                  <button class="sp-btn sp-btn-sub" onclick="openSub(5)">↔ Substitute</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="sp-aisle"><div class="sp-aisle-label">🥩 Meat · Aisle 8</div>
+              <div class="sp-item got" id="si6"><div class="sp-item-row"><span class="sp-item-name">Chicken breast</span><span class="sp-item-qty">2 lbs</span><span class="sp-status-tag tag-got">✓ Got it</span></div></div>
+              <div class="sp-item" id="si7">
+                <div class="sp-item-row"><span class="sp-item-name">Ground turkey</span><span class="sp-item-qty">1 lb</span></div>
+                <div class="sp-item-btns">
+                  <button class="sp-btn sp-btn-got" onclick="markGot(7)">✓ Got it</button>
+                  <button class="sp-btn sp-btn-oos" onclick="markOos(7)">Out of stock</button>
+                  <button class="sp-btn sp-btn-sub" onclick="openSub(7)">↔ Substitute</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="sp-aisle"><div class="sp-aisle-label">🥦 Produce · Aisle 1</div>
+              <div class="sp-item got" id="si8"><div class="sp-item-row"><span class="sp-item-name">Baby spinach</span><span class="sp-item-qty">5 oz bag</span><span class="sp-status-tag tag-got">✓ Got it</span></div></div>
+            </div>
+
+          </div>
+
+          <!-- SUB MODAL -->
+          <div class="sub-modal" id="subModal">
+            <div class="sub-sheet">
+              <div class="sub-handle"></div>
+              <div class="sub-header">
+                <div class="sub-title">Suggest a substitution</div>
+                <div class="sub-sub" id="subItemName">Almond flour · 1 lb</div>
+                <div class="sub-ai-tag"><div class="sub-ai-dot"></div>LLM suggestions · store inventory context</div>
+              </div>
+              <div class="sub-items">
+                <div class="sub-option selected" id="subOpt1" onclick="selectSub(1)">
+                  <div class="sub-option-icon">🌾</div>
+                  <div class="sub-option-info">
+                    <div class="sub-option-name">Bob's Red Mill Almond Flour</div>
+                    <div class="sub-option-meta">Same brand family · 16 oz</div>
+                    <div class="sub-option-tags"><span class="sub-tag sub-tag-ing">Same ingredients</span><span class="sub-tag sub-tag-price">+$0.30</span></div>
+                  </div>
+                  <div class="sub-option-price">$8.49</div>
+                </div>
+                <div class="sub-option" id="subOpt2" onclick="selectSub(2)">
+                  <div class="sub-option-icon">🌾</div>
+                  <div class="sub-option-info">
+                    <div class="sub-option-name">Kirkland Almond Flour</div>
+                    <div class="sub-option-meta">Store brand · 3 lb bag</div>
+                    <div class="sub-option-tags"><span class="sub-tag sub-tag-ing">Same ingredients</span><span class="sub-tag sub-tag-price">Best value</span></div>
+                  </div>
+                  <div class="sub-option-price">$12.99</div>
+                </div>
+                <div class="sub-option" id="subOpt3" onclick="selectSub(3)">
+                  <div class="sub-option-icon">🌿</div>
+                  <div class="sub-option-info">
+                    <div class="sub-option-name">Oat flour</div>
+                    <div class="sub-option-meta">Similar use case · gluten-free</div>
+                    <div class="sub-option-tags"><span class="sub-tag sub-tag-ing">Similar use</span><span class="sub-tag sub-tag-price">-$2.00</span></div>
+                  </div>
+                  <div class="sub-option-price">$5.99</div>
+                </div>
+                <div class="sub-option" id="subOpt4" onclick="selectSub(4)">
+                  <div class="sub-option-icon">🌾</div>
+                  <div class="sub-option-info">
+                    <div class="sub-option-name">Coconut flour</div>
+                    <div class="sub-option-meta">Low-carb alternative</div>
+                    <div class="sub-option-tags"><span class="sub-tag sub-tag-ing">Similar use</span><span class="sub-tag sub-tag-price">-$1.50</span></div>
+                  </div>
+                  <div class="sub-option-price">$6.49</div>
+                </div>
+                <div class="sub-option" id="subOpt5" onclick="selectSub(5)">
+                  <div class="sub-option-icon">🌿</div>
+                  <div class="sub-option-info">
+                    <div class="sub-option-name">Whole wheat flour</div>
+                    <div class="sub-option-meta">Most affordable option</div>
+                    <div class="sub-option-tags"><span class="sub-tag sub-tag-ing">Different base</span><span class="sub-tag sub-tag-price">Cheapest</span></div>
+                  </div>
+                  <div class="sub-option-price">$3.99</div>
+                </div>
+              </div>
+              <div class="sub-actions">
+                <button class="sub-send" onclick="sendSub()">Send to customer for approval</button>
+                <button class="sub-cancel" onclick="closeSub()">Cancel</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- CUSTOMER PHONE -->
+      <div style="display:flex;flex-direction:column;align-items:center;gap:12px;">
+        <div style="font-size:11px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;color:var(--ink-light);">Customer view</div>
+        <div class="phone" style="width:300px;">
+          <div class="phone-status"><span>10:08</span><span>●●●</span></div>
+          <div class="cp-header">
+            <div class="cp-header-label">Order #IC-48821</div>
+            <div class="cp-header-title">Live tracking</div>
+          </div>
+          <div class="cp-body">
+            <div class="cp-shopper">
+              <div class="cp-avatar">MK<div class="cp-verified-ring"></div></div>
+              <div style="flex:1"><div class="cp-shopper-name">Marcus K.</div><div class="cp-shopper-sub">Your shopper</div></div>
+              <div class="cp-vbadge">✓ Verified</div>
+            </div>
+
+            <div class="cp-steps">
+              <div class="cp-step done">
+                <div class="cp-pip pp-done"><svg width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M2 5l2 2L8 3" stroke="white" stroke-width="1.4" stroke-linecap="round"/></svg></div>
+                <div><div class="cp-step-title-done">Order confirmed</div><div class="cp-step-time">10:01 AM</div></div>
+              </div>
+              <div class="cp-step active" id="cpStepShopping">
+                <div class="cp-pip pp-active"><div style="width:8px;height:8px;border-radius:50%;background:white;"></div></div>
+                <div><div class="cp-step-title-active" id="cpShoppingLabel">Picking items</div><div class="cp-step-time-active" id="cpShoppingTime">5 of 8 items found</div></div>
+              </div>
+              <div class="cp-step pending" id="cpStepCheckout">
+                <div class="cp-pip pp-pending" id="cpCheckoutPip"></div>
+                <div><div class="cp-step-title-pending" id="cpCheckoutLabel">Checking out</div></div>
+              </div>
+              <div class="cp-step pending" id="cpStepWay">
+                <div class="cp-pip pp-pending"></div>
+                <div><div class="cp-step-title-pending">On the way</div></div>
+              </div>
+            </div>
+
+            <div class="cp-sub-alert" id="subAlert">
+              <strong>↔ Substitution request from Marcus</strong>
+              Almond flour is out of stock. Marcus suggests <em>Bob's Red Mill Almond Flour</em> (+$0.30). Same ingredients.
+              <div class="cp-sub-btns">
+                <button class="cp-sub-approve" onclick="approveSubCustomer()">Approve</button>
+                <button class="cp-sub-decline" onclick="declineSubCustomer()">Decline</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="section-divider"></div>
+
+<!-- FACE ID -->
+<div class="faceid-bg" id="faceid">
+  <div class="faceid-inner">
+    <div class="reveal">
+      <div class="hero-eyebrow">Enhanced delivery protection</div>
+      <div class="verify-title">The shopper verifies.<br>Then they get the address.</div>
+      <div class="verify-body">When a customer enables Enhanced Protection, the shopper must pass a face verification before the precise delivery address is revealed — at the moment they're checked out and leaving the store. Approximate location (neighbourhood, distance) stays visible at batch selection so shoppers can always evaluate if a trip is worth it.</div>
+    </div>
+
+    <div class="faceid-grid reveal">
+      <div class="address-logic-card">
+        <div class="alc-header">
+          <div class="alc-title">Address visibility logic</div>
+          <div class="alc-sub">How the protection layer works end to end</div>
+        </div>
+        <div class="alc-body">
+          <div class="alc-step">
+            <div class="alc-num">1</div>
+            <div>
+              <div class="alc-step-title">Batch browsing</div>
+              <div class="alc-step-desc">Shopper sees approximate zone (neighbourhood + distance in miles). Earnings, item count, and store are fully visible. No change to current behaviour.</div>
+              <span class="alc-step-tag tag-safe">Shopper economics protected</span>
+            </div>
+          </div>
+          <div class="alc-step">
+            <div class="alc-num">2</div>
+            <div>
+              <div class="alc-step-title">Batch accepted + shopping in progress</div>
+              <div class="alc-step-desc">Shopper shops normally. Customer's street address remains hidden — only needed at delivery. Zone-level info sufficient for navigation to store.</div>
+              <span class="alc-step-tag tag-safe">No friction added</span>
+            </div>
+          </div>
+          <div class="alc-step active">
+            <div class="alc-num active">3</div>
+            <div>
+              <div class="alc-step-title">Checked out — ready to head out</div>
+              <div class="alc-step-desc">Shopper completes checkout. Before full address unlocks, face verification is required. Their live face is matched against their ID on file. Takes ~5 seconds.</div>
+              <span class="alc-step-tag tag-protected">Face match required</span>
+            </div>
+          </div>
+          <div class="alc-step">
+            <div class="alc-num">4</div>
+            <div>
+              <div class="alc-step-title">Verification passes → address revealed</div>
+              <div class="alc-step-desc">Full delivery address unlocked. Navigation begins. Customer notified that shopper is on the way.</div>
+              <span class="alc-step-tag tag-safe">On the way</span>
+            </div>
+          </div>
+          <div class="alc-step">
+            <div class="alc-num">5</div>
+            <div>
+              <div class="alc-step-title">Verification fails (2 attempts)</div>
+              <div class="alc-step-desc">Automatic escalation to Instacart support for manual review. Shopper is not left stranded — support can release the address after identity confirmation. Customer notified of delay.</div>
+              <span class="alc-step-tag tag-fallback">Support escalation</span>
+            </div>
+          </div>
+        </div>
+        <div class="alc-note"><strong>Why at checkout, not at batch selection?</strong> The precise address is only needed when the shopper is physically travelling to the customer's home — the highest-risk moment. Keeping verification at this point adds zero friction to batch evaluation while maximising security where it matters.</div>
+      </div>
+
+      <!-- Face unlock phone -->
+      <div class="face-phone-col">
+        <div style="font-size:11px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;color:rgba(255,255,255,0.4);margin-bottom:4px;">Shopper view · face unlock</div>
+        <div class="face-phone">
+          <div class="face-phone-status"><span>10:32</span><span>●●●</span></div>
+          <div class="face-phone-header">
+            <div class="fph-label">Batch #IC-48821 · checked out</div>
+            <div class="fph-title">Verify to get address</div>
+          </div>
+          <div class="face-phone-body" id="faceBody">
+            <div class="face-frame">😊<div class="face-scan-line"></div></div>
+            <div class="face-instruction">Look at your camera to <strong>unlock delivery address</strong></div>
+            <div class="face-context">Customer has enabled Enhanced Delivery Protection. Your identity must be confirmed before their address is revealed.</div>
+            <button style="width:100%;background:var(--green);color:white;border:none;border-radius:10px;padding:11px;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:600;cursor:pointer;margin-bottom:10px;" onclick="faceSuccess()">Simulate: verify face ✓</button>
+            <div class="face-fallback" onclick="faceFail()">Verification failing? See fallback →</div>
+          </div>
+          <div class="face-success" id="faceSuccess">
+            <div class="face-success-icon">✅</div>
+            <div class="face-success-title">Identity confirmed</div>
+            <div class="face-success-addr">Delivering to:<br><strong>142 Maple Street, Apt 3B<br>Chicago, IL 60614</strong></div>
+          </div>
+          <div style="padding:0 18px 16px;display:none;" id="faceFallback">
+            <div class="face-fail-note"><strong>Verification failed twice.</strong> Instacart support has been notified and will confirm your identity manually. The customer has been informed of a short delay. You'll receive the address within 2–3 minutes.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CONTACT -->
+<div class="contact-bg" id="contact">
+  <div class="contact-inner">
+    <div>
+      <h2 class="contact-title">Let's talk<br>about this.</h2>
+      <p class="contact-body">I'm Swasti Choubey — an AI PM based in India with a Master's in CS from UC Irvine. I built this because I couldn't apply through the form, and figured showing up with product thinking was better than not showing up at all.</p>
+    </div>
+    <div class="contact-links">
+      <a href="mailto:choubeyswasti@gmail.com" class="contact-link primary">
+        <div class="cl-icon ci-email">✉</div>
+        <div><div class="cl-label">Email</div><div class="cl-val">choubeyswasti@gmail.com</div></div>
+      </a>
+      <a href="https://linkedin.com/in/swasti-choubey" target="_blank" class="contact-link">
+        <div class="cl-icon ci-li">in</div>
+        <div><div class="cl-label">LinkedIn</div><div class="cl-val">linkedin.com/in/swasti-choubey</div></div>
+      </a>
+      <a href="https://swastichoubey.netlify.app" target="_blank" class="contact-link">
+        <div class="cl-icon ci-web">↗</div>
+        <div><div class="cl-label">Portfolio</div><div class="cl-val">swastichoubey.netlify.app</div></div>
+      </a>
+    </div>
+  </div>
+</div>
+
+<script>
+// Scroll reveal
+const obs = new IntersectionObserver(entries => {
+  entries.forEach(e => { if(e.isIntersecting) e.target.classList.add('visible'); });
+}, {threshold:0.08});
+document.querySelectorAll('.reveal').forEach(el => obs.observe(el));
+
+// Flag panel
+let flagCount = 2;
+function flagAction(n) {
+  const el = document.getElementById('fi'+n);
+  el.classList.add('resolved');
+  el.querySelectorAll('.flag-btn').forEach(b => b.disabled = true);
+  flagCount = Math.max(0, flagCount-1);
+  document.getElementById('flagCount').textContent = flagCount + ' flagged';
+}
+
+// Checklist
+let doneCount = 5;
+const total = 8;
+
+function updateProgress() {
+  const pct = Math.round((doneCount/total)*100);
+  document.getElementById('itemCount').textContent = doneCount+'/'+total;
+  document.getElementById('progPct').textContent = pct+'%';
+  document.getElementById('progFill').style.width = pct+'%';
+  document.getElementById('cpShoppingTime').textContent = doneCount + ' of ' + total + ' items found';
+  if(doneCount === total) {
+    setTimeout(() => {
+      document.getElementById('cpShoppingLabel').textContent = 'All items resolved';
+      document.getElementById('cpShoppingTime').textContent = 'Heading to checkout';
+      const checkoutPip = document.getElementById('cpCheckoutPip');
+      checkoutPip.className = 'cp-pip pp-active';
+      checkoutPip.innerHTML = '<div style="width:8px;height:8px;border-radius:50%;background:white;"></div>';
+      document.getElementById('cpCheckoutLabel').className = 'cp-step-title-active';
+      document.getElementById('cpCheckoutLabel').textContent = 'Checking out';
+    }, 600);
+  }
+}
+
+function markGot(n) {
+  const el = document.getElementById('si'+n);
+  el.className = 'sp-item got';
+  el.innerHTML = '<div class="sp-item-row"><span class="sp-item-name">'+el.querySelector('.sp-item-name').textContent+'</span><span class="sp-item-qty">'+el.querySelector('.sp-item-qty').textContent+'</span><span class="sp-status-tag tag-got">✓ Got it</span></div>';
+  doneCount++; updateProgress();
+}
+
+function markOos(n) {
+  const el = document.getElementById('si'+n);
+  el.className = 'sp-item oos';
+  el.innerHTML = '<div class="sp-item-row"><span class="sp-item-name">'+el.querySelector('.sp-item-name').textContent+'</span><span class="sp-item-qty">'+el.querySelector('.sp-item-qty').textContent+'</span><span class="sp-status-tag tag-oos">✕ Out of stock</span></div>';
+  doneCount++; updateProgress();
+}
+
+let currentSubItem = 5;
+function openSub(n) {
+  currentSubItem = n;
+  const name = document.getElementById('si'+n).querySelector('.sp-item-name').textContent;
+  const qty = document.getElementById('si'+n).querySelector('.sp-item-qty').textContent;
+  document.getElementById('subItemName').textContent = name + ' · ' + qty;
+  document.getElementById('subModal').classList.add('open');
+}
+
+function closeSub() { document.getElementById('subModal').classList.remove('open'); }
+
+function selectSub(n) {
+  for(let i=1;i<=5;i++) document.getElementById('subOpt'+i).classList.remove('selected');
+  document.getElementById('subOpt'+n).classList.add('selected');
+}
+
+function sendSub() {
+  const el = document.getElementById('si'+currentSubItem);
+  el.className = 'sp-item subbing';
+  el.innerHTML = '<div class="sp-item-row"><span class="sp-item-name">'+el.querySelector('.sp-item-name').textContent+'</span><span class="sp-item-qty">'+el.querySelector('.sp-item-qty').textContent+'</span><span class="sp-status-tag tag-sub">↔ Sub sent</span></div>';
+  doneCount++; updateProgress();
+  closeSub();
+}
+
+function approveSubCustomer() {
+  const a = document.getElementById('subAlert');
+  a.style.background = 'var(--green-light)';
+  a.style.borderColor = 'var(--green-mid)';
+  a.style.color = 'var(--green-dark)';
+  a.innerHTML = '<strong>✓ Substitution approved</strong>Bob\'s Red Mill Almond Flour added to your order.';
+}
+
+function declineSubCustomer() {
+  const a = document.getElementById('subAlert');
+  a.style.background = '#fef2f2';
+  a.style.borderColor = '#fca5a5';
+  a.style.color = 'var(--red)';
+  a.innerHTML = '<strong>✕ Substitution declined</strong>Marcus has been notified. Item will be removed from your order.';
+}
+
+// Face ID
+function faceSuccess() {
+  document.getElementById('faceBody').style.display = 'none';
+  document.getElementById('faceSuccess').classList.add('show');
+}
+
+function faceFail() {
+  document.getElementById('faceBody').style.display = 'none';
+  const fb = document.getElementById('faceFallback');
+  fb.style.display = 'block';
+  fb.style.animation = 'fadeUp 0.3s ease both';
+}
+</script>
+</body>
+</html>
